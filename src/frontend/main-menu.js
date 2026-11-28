@@ -1,15 +1,21 @@
 import { Menu } from './lib/menu.js';
+import { localise as _ } from './lib/files.js';
 
 export function MainMenu() {
 
     return new Menu([
         [
-            { label: "Preferences" },
-            { label: "Keyboard Shortcuts" },
-            { label: "About App" },
+            { label: _("Preferences") },
+            { label: _("Keyboard Shortcuts") },
+            { label: _("About App") },
         ],
         [
-            { label: "Quit", action: () => { app.win.close(); } },
+            {
+                label: _("Quit"), action: () => {
+                    debugger;
+                    app.win.close();
+                }
+            },
         ],
     ]);
 }

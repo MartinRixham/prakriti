@@ -1,3 +1,4 @@
+import Gettext from 'gettext';
 import GLib from 'gi://GLib';
 import Gio from 'gi://Gio';
 import Gtk from 'gi://Gtk?version=4.0';
@@ -6,6 +7,7 @@ import System from 'system';
 
 import { Desktop } from './desktop.js';
 import { iconApi } from './icons.js';
+import { gtkStrings, readCatalogue, stringApi, stringsScript } from './strings.js';
 import { AppWindow } from './window.js';
 
 function readText(file) {
@@ -13,9 +15,12 @@ function readText(file) {
     return new TextDecoder().decode(bytes);
 }
 
-export function run(id, title, width = 1000, height = 680, frontend = 'frontend', api = {}) {
-    const frontendDir = Gio.File.new_for_path(System.programPath)
-        .get_parent().resolve_relative_path(frontend);
+export function run(id, title, width = 1000, height = 680, frontend = 'frontend', api = {}, locale = '../locale') {
+    const programDir = Gio.File.new_for_path(System.programPath).get_parent();
+    const frontendDir = programDir.resolve_relative_path(frontend);
+    const localeDir = programDir.resolve_relative_path(locale).get_path();
+
+    Gettext.bindtextdomain(id, localeDir);
 
     GLib.set_prgname(id);
 
@@ -23,8 +28,8 @@ export function run(id, title, width = 1000, height = 680, frontend = 'frontend'
         GLib.set_application_name(title);
     }
 
-    const bridge = readText(Gio.File.new_for_uri(import.meta.url)
-        .get_parent().resolve_relative_path('inject/bridge.js'));
+    const bridge = stringsScript(readCatalogue(id, localeDir), gtkStrings()) +
+        readText(Gio.File.new_for_uri(import.meta.url).get_parent().resolve_relative_path('inject/bridge.js'));
 
     const app = new Adw.Application({
         application_id: id,
@@ -45,7 +50,7 @@ export function run(id, title, width = 1000, height = 680, frontend = 'frontend'
 
         main = new AppWindow(app, title, width, height,
             frontendDir.get_child('index.html').get_uri(),
-            { icon: iconApi(), ...api },
+            { icon: iconApi(), string: stringApi(), ...api },
             new Desktop(Adw.StyleManager.get_default(), Gtk.Settings.get_default()),
             bridge);
 

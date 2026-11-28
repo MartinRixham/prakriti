@@ -5,6 +5,7 @@
     window.__states = [];
     window.__themes = [];
     window.__popupEvents = [];
+    window.__stringsAtStart = `${app.strings.get('New')} ${app.strings.gtk('Close')}`;
     app.win.onState((state) => __states.push(state));
     app.theme.on((dark) => __themes.push(dark));
     addEventListener('apppopup', (event) => __popupEvents.push(event.detail));

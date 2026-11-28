@@ -30,7 +30,15 @@ install_data(wrapper,
   install_mode: 'rwxr-xr-x',
 )
 
-install_data('data' / app_id + '.desktop',
+i18n = import('i18n')
+subdir('po')
+
+i18n.merge_file(
+  input: 'data' / app_id + '.desktop.in',
+  output: app_id + '.desktop',
+  type: 'desktop',
+  po_dir: 'po',
+  install: true,
   install_dir: get_option('datadir') / 'applications',
 )
 

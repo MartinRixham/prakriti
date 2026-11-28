@@ -92,3 +92,40 @@ That installs:
 - the frontend lib at `/app/share/prakriti/frontend/lib`. The page is served
   from your frontend directory only, so install a `lib` symlink there
   pointing at it (or copy it in).
+
+## Localised strings
+
+An app's strings are the gettext domain named after its id. `run()` looks for
+its catalogues in `../locale` from the program (so `<prefix>/share/locale`
+for one installed in `<prefix>/share/<name>`); pass `locale` to look
+elsewhere. At startup the launcher reads the catalogues for the desktop's
+languages and hands the page the translations before any of its scripts run,
+so looking one up is synchronous. A string with no translation comes back as
+given:
+
+```js
+app.strings.get('Quit');              // "Beenden", from the app's catalogue
+app.strings.get('Open', 'menu');      // with a msgctxt
+app.strings.gtk('Close');             // "Schließen", GTK's, for the window controls
+```
+
+In `lib/files.js`, `localise(msgid, context)` wraps `app.strings.get` (the demo
+imports it as `_`, which xgettext extracts), and `localiseGtk` wraps
+`app.strings.gtk`. Only the GTK strings the lib uses are handed over; for any
+other string from an installed catalogue, ask the launcher:
+
+```js
+await app.api.call('string', 'Cancel');                      // GTK's, by default
+await app.api.call('string', 'Close', 'libadwaita');         // another domain
+await app.api.call('string', 'Close', 'gtk40', 'context');   // with a msgctxt
+```
+
+The demo's catalogues are in `po/`. Run from the source tree, it has none, and
+is in English apart from GTK's strings; install it to see them
+(`LANGUAGE=fr app`). To add a language, list it in `po/LINGUAS` and add its
+`.po`; after changing strings, regenerate the template and update the
+catalogues:
+
+```sh
+meson compile -C build org.example.App-pot org.example.App-update-po
+```

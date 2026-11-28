@@ -3,7 +3,6 @@ import { Close } from '../../../src/frontend/lib/close.js'
 
 suite('frontend/close');
 
-
 test('Close window on click', async () => {
 
     let closed = false;

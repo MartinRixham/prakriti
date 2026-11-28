@@ -1,0 +1,47 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the org.example.App package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: org.example.App\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-28 13:51+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=CHARSET\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: data/org.example.App.desktop.in:3 src/frontend/app.js:8
+#: src/frontend/app-header.js:10
+msgid "App"
+msgstr ""
+
+#: src/frontend/app-header.js:11
+msgid "New"
+msgstr ""
+
+#: src/frontend/app-header.js:12
+msgid "Main Menu"
+msgstr ""
+
+#: src/frontend/main-menu.js:7
+msgid "Preferences"
+msgstr ""
+
+#: src/frontend/main-menu.js:8
+msgid "Keyboard Shortcuts"
+msgstr ""
+
+#: src/frontend/main-menu.js:9
+msgid "About App"
+msgstr ""
+
+#: src/frontend/main-menu.js:12
+msgid "Quit"
+msgstr ""

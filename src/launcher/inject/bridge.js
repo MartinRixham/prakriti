@@ -5,6 +5,14 @@
 
     const listeners = new Map();
 
+    const strings = window.__appStrings ?? {};
+    delete window.__appStrings;
+
+    const lookup = (table = {}, msgid, context) => {
+        const key = context == null ? msgid : `${context}\u0004${msgid}`;
+        return Object.hasOwn(table, key) ? table[key] : msgid;
+    };
+
     const on = (name, callback) => {
         if (!listeners.has(name)) {
             listeners.set(name, new Set());
@@ -40,6 +48,10 @@
             getState: () => call('win.getState'),
             onState: (callback) => on('window-state', callback),
             startDrag: () => call('win.startDrag'),
+        },
+        strings: {
+            get: (msgid, context) => lookup(strings.app, msgid, context),   // the app's own
+            gtk: (msgid) => lookup(strings.gtk, msgid),         // GTK's, for lib/
         },
         theme: {
             get: () => call('theme.get'),                       // { dark }

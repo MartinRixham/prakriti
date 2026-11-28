@@ -3,7 +3,6 @@ import { Minimize } from '../../../src/frontend/lib/minimize.js'
 
 suite('frontend/minimize');
 
-
 test('Minimize window on click', async () => {
 
     let minimized = false;

@@ -5,6 +5,7 @@
 import Adw from 'gi://Adw?version=1';
 import Gio from 'gi://Gio';
 
+import { stringsScript } from '../../src/launcher/strings.js';
 import { AppWindow } from '../../src/launcher/window.js';
 import { afterAll, assert, suite, test } from '../harness.js';
 import { evaluate, fixture, loaded, popoversOf, settle, waitFor } from './helpers.js';
@@ -51,15 +52,16 @@ function closeLast() {
     last = null;
 }
 
-// A window on fixtures/window.html, its page loaded.
-async function openWindow(title, api = {}) {
+// A window on fixtures/window.html, its page loaded. `bridge` is what the
+// launcher injects.
+async function openWindow(title, api = {}, bridge = BRIDGE) {
     if (!registered) {
         app.register(null);
         registered = true;
     }
     closeLast();
     const desktop = fakeDesktop();
-    const appWindow = new AppWindow(app, title, 400, 300, fixture('window.html'), api, desktop, BRIDGE);
+    const appWindow = new AppWindow(app, title, 400, 300, fixture('window.html'), api, desktop, bridge);
     last = appWindow;
     await loaded(appWindow.view);
     await waitFor(() => appWindow.win.get_mapped(), 'the window to map');
@@ -79,6 +81,12 @@ test('an api call that fails rejects in the page with its message', async () => 
     assert.equal(await settle(view, 'app.api.call("broken").catch((error) => error.message)'), 'no good');
     assert.equal(await settle(view, 'app.api.call("missing").catch((error) => error.message)'),
         'No such api: missing');
+});
+
+test('the page has its strings as soon as it runs', async () => {
+    const { view } = await openWindow(undefined, {},
+        stringsScript({ New: 'Nouveau' }, { Close: 'Fermer' }) + BRIDGE);
+    assert.equal(await evaluate(view, '__stringsAtStart'), 'Nouveau Fermer');
 });
 
 test('win.getState gives the window\'s state', async () => {

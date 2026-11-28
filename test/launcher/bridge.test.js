@@ -2,6 +2,7 @@ import Gio from 'gi://Gio';
 
 import { assert, suite, test } from '../harness.js';
 import { Page } from '../page.js';
+import { stringsScript } from '../../src/launcher/strings.js';
 
 suite('launcher/bridge');
 
@@ -9,7 +10,8 @@ const BRIDGE = new TextDecoder().decode(
     Gio.File.new_for_uri(import.meta.url).get_parent().resolve_relative_path('../../src/launcher/inject/bridge.js')
         .load_contents(null)[1]);
 
-function loadBridge(reply = '(msg) => Promise.resolve(`reply:${msg.method}`)') {
+// `before` runs first, as the launcher's strings script does.
+function loadBridge(reply = '(msg) => Promise.resolve(`reply:${msg.method}`)', before = '') {
     const page = new Page(`
         globalThis.__posted = [];
         globalThis.__reply = ${reply};
@@ -52,6 +54,7 @@ function loadBridge(reply = '(msg) => Promise.resolve(`reply:${msg.method}`)') {
         // What listeners hear, by name.
         globalThis.__heard = [];
     `);
+    if (before) page.run(before);
     page.run(BRIDGE);
     return {
         page,
@@ -296,4 +299,44 @@ test('the controls selector covers what a user interacts with', () => {
     for (const part of ['button', 'a', 'input', 'textarea', 'select', '[contenteditable]', '[data-app-nodrag]']) {
         assert.ok(parts.includes(part), part);
     }
+});
+
+// ---- strings ---------------------------------------------------------------
+
+function loadStrings() {
+    return loadBridge(undefined, stringsScript(
+        { New: 'Nouveau', 'menu\u0004Open': 'Ouvrir' },
+        { Close: 'Fermer' }));
+}
+
+test('app.strings.get gives the app\'s translation', () => {
+    assert.equal(loadStrings().page.get("app.strings.get('New')"), 'Nouveau');
+});
+
+test('app.strings.get looks a context up with its msgid', () => {
+    const { page } = loadStrings();
+    assert.equal(page.get("app.strings.get('Open', 'menu')"), 'Ouvrir');
+    assert.equal(page.get("app.strings.get('Open')"), 'Open');
+});
+
+test('app.strings.gtk gives GTK\'s translation', () => {
+    const { page } = loadStrings();
+    assert.equal(page.get("app.strings.gtk('Close')"), 'Fermer');
+    assert.equal(page.get("app.strings.get('Close')"), 'Close');
+});
+
+test('app.strings give a string with no translation back as it was', () => {
+    const { page } = loadStrings();
+    assert.equal(page.get("app.strings.get('Quit')"), 'Quit');
+    assert.equal(page.get("app.strings.get('constructor')"), 'constructor');
+});
+
+test('app.strings work with no strings handed over', () => {
+    const { page } = loadBridge();
+    assert.equal(page.get("app.strings.get('New')"), 'New');
+    assert.equal(page.get("app.strings.gtk('Close')"), 'Close');
+});
+
+test('the bridge takes the strings out of the page\'s globals', () => {
+    assert.equal(loadStrings().page.get('typeof window.__appStrings'), 'undefined');
 });

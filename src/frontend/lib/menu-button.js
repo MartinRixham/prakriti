@@ -1,6 +1,5 @@
 import { Binding } from './datum/Datum.js';
-import { loadIcon, loadTemplate } from './files.js';
-
+import { loadIcon, loadTemplate, localise as _ } from './files.js';
 
 const POPUP_ID = 'main-menu';
 
@@ -43,8 +42,11 @@ export class MenuButton {
         async init(element) {
             element.innerHTML = await loadIcon("actions/open-menu-symbolic.svg");
             element.id = "menu-button"
-            element.title = "Main Menu";
-            element.setAttribute("aria-label", "Main Menu");
+
+            const label = _("Main Menu");
+
+            element.title = label;
+            element.setAttribute("aria-label", label);
             element.setAttribute("aria-haspopup", "menu");
         },
         update(element) {

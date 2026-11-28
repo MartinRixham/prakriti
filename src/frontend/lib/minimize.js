@@ -1,4 +1,5 @@
 import { Click } from './datum/Datum.js';
+import { localiseGtk } from './files.js';
 
 export class Minimize {
 
@@ -14,8 +15,9 @@ export class Minimize {
     async onBind(element) {
         element.innerHTML = await this.#loadIcon("ui/window-minimize-symbolic.svg");
 
-        element.title = "Minimize";
-        element.setAttribute("aria-label", "Minimize");
+        const label = localiseGtk("Minimize");
+        element.title = label;
+        element.setAttribute("aria-label", label);
     }
 
     control = new Click(() => this.#window.minimize())

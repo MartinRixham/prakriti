@@ -5,19 +5,10 @@ suite('frontend/main-menu');
 
 test('Close app from main menu', async () => {
 
-    let closed = false;
-
-    globalThis.app = {
-        win: {
-            close() {
-                closed = true;
-            }
-        }
-    }
-
+    debugger;
     const menu = new MainMenu();
 
-    menu.activate([1, 1])
+    menu.activate([1, 0])
 
-    assert.ok(closed);
+    assert.ok(app.win.closed);
 });
