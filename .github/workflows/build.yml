@@ -45,6 +45,17 @@ jobs:
       options: --privileged
     steps:
       - uses: actions/checkout@v4
+      - name: Copy the preinstalled runtimes into the container layer
+        # flatpak-builder updates the image's SDK before building, and the update
+        # moves the old deployment aside with rename(). On some runners overlayfs
+        # refuses to rename a directory from a lower image layer, failing with
+        # "Invalid cross-device link". Once the installation is copied up, the
+        # renames stay within one layer. -a keeps ostree's hard links, so the copy
+        # takes no more space than the original.
+        run: |
+          cp -a /var/lib/flatpak /var/lib/flatpak.copy
+          rm -rf /var/lib/flatpak
+          mv /var/lib/flatpak.copy /var/lib/flatpak
       - uses: flathub-infra/flatpak-github-actions/flatpak-builder@master
         with:
           bundle: org.example.App.flatpak
