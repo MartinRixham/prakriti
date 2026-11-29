@@ -5,6 +5,7 @@
 import Adw from 'gi://Adw?version=1';
 import Gio from 'gi://Gio';
 
+import { installAppActions } from '../../src/launcher/actions.js';
 import { stringsScript } from '../../src/launcher/strings.js';
 import { AppWindow } from '../../src/launcher/window.js';
 import { afterAll, assert, suite, test } from '../harness.js';
@@ -43,6 +44,16 @@ function fakeDesktop() {
 }
 
 let last = null;
+
+// The app's own actions, as the launcher installs them at startup.
+let actionsInstalled = false;
+
+function installed() {
+    if (!actionsInstalled) {
+        installAppActions(app);
+        actionsInstalled = true;
+    }
+}
 
 // Destroys the last test's window, and ends its web process: left to the
 // garbage collector, each would hold on to its memory until the end.
@@ -142,6 +153,48 @@ test('win.close closes the window', async () => {
     const { win, view } = await openWindow();
     await settle(view, 'app.win.close()');
     await waitFor(() => closed(win), 'the window to close');
+});
+
+test('ctrl+w closes the window', async () => {
+    installed();
+    const { win, view } = await openWindow();
+    assert.deepEqual(app.get_accels_for_action('window.close'), ['<Control>w']);
+    view.activate_action('window.close', null);
+    await waitFor(() => closed(win), 'the window to close');
+});
+
+test('the app has a quit action on ctrl+q', () => {
+    installed();
+    assert.deepEqual(app.get_accels_for_action('app.quit'), ['<Control>q']);
+    assert.ok(app.lookup_action('quit'));
+});
+
+test('the page adds an action that its shortcut runs', async () => {
+    const { view } = await openWindow();
+    await settle(view, "app.actions.add('find', ['<Control>f'], () => window.__found = (window.__found ?? 0) + 1)");
+    assert.deepEqual(app.get_accels_for_action('win.find'), ['<Control>f']);
+    view.activate_action('win.find', null);
+    await waitFor(() => evaluate(view, 'window.__found'), 'the page to hear the action');
+
+    // Again, as a reloaded page would: one action still, run once.
+    await settle(view, "app.actions.add('find', ['<Control>g'], () => window.__found += 10)");
+    assert.deepEqual(app.get_accels_for_action('win.find'), ['<Control>g']);
+    view.activate_action('win.find', null);
+    await waitFor(async () => await evaluate(view, 'window.__found') === 11, 'the replaced action');
+});
+
+test('the page activates an action by its full name', async () => {
+    const { win, view } = await openWindow();
+    await settle(view, 'app.actions.activate("window.close")');
+    await waitFor(() => closed(win), 'the window to close');
+});
+
+test('the page cannot add a bad action or shortcut, nor run one there is none of', async () => {
+    const { view } = await openWindow();
+    const failure = (expression) => settle(view, `${expression}.then(() => 'ok', (error) => error.message)`);
+    assert.equal(await failure("app.actions.add('a.b', [], () => {})"), 'Bad action name: a.b');
+    assert.equal(await failure("app.actions.add('find', ['<Nonsense>f'], () => {})"), 'Bad accelerator: <Nonsense>f');
+    assert.equal(await failure("app.actions.activate('win.missing')"), 'No such action: win.missing');
 });
 
 test('a window with a title keeps it', async () => {

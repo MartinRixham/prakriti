@@ -7,10 +7,13 @@ export class MenuButton {
 
     #menu;
 
+    #primary;
+
     open = false;
 
-    constructor(menu) {
+    constructor(menu, primary = false) {
         this.#menu = menu;
+        this.#primary = primary;
     }
 
     async onBind(element) {
@@ -24,6 +27,20 @@ export class MenuButton {
                 this.open = false;
             }
         });
+
+        if (this.#primary) {
+            app.actions.add('show-primary-menu', ['F10'], () => this.toggle());
+        }
+    }
+
+    toggle(element) {
+        if (this.open) {
+            window.webkit.messageHandlers.appPopup.postMessage({ type: 'close', id: POPUP_ID });
+        }
+        else if (element) {
+            this.#openPopup(element);
+            this.open = true;
+        }
     }
 
     #openPopup(element) {
@@ -55,8 +72,7 @@ export class MenuButton {
         },
         click(_, element) {
             if (!this.open) {
-                this.#openPopup(element);
-                this.open = true;
+                this.toggle(element);
             }
         }
     });

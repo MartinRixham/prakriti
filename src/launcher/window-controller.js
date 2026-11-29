@@ -59,6 +59,23 @@ export class WindowController {
             case 'win.startDrag':
                 this.startDrag();
                 return null;
+            case 'actions.add': {
+                const name = args?.name;
+                const accels = args?.accels ?? [];
+                if (typeof name !== 'string' || !Array.isArray(accels) ||
+                    !accels.every((accel) => typeof accel === 'string')) {
+                    throw new Error('Bad action');
+                }
+                host.addAction(name, accels, () => host.runScript(emitScript('action', { name })));
+                return null;
+            }
+            case 'actions.activate': {
+                const name = args?.name;
+                if (typeof name !== 'string' || !host.activateAction(name)) {
+                    throw new Error(`No such action: ${name}`);
+                }
+                return null;
+            }
             case 'theme.get':
                 return { dark: this.#desktop.dark() };
             default:

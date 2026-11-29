@@ -24,6 +24,17 @@ function fakeHost(initial = {}) {
         maximize() { host.calls.push('maximize'); },
         unmaximize() { host.calls.push('unmaximize'); },
         closePopups() { host.calls.push('closePopups'); },
+        actions: new Map(),
+        addAction(name, accels, activated) {
+            host.calls.push(['addAction', name, accels]);
+            host.actions.set(`win.${name}`, activated);
+        },
+        activateAction(name) {
+            host.calls.push(['activateAction', name]);
+            const activated = host.actions.get(name);
+            activated?.();
+            return !!activated || name === 'app.quit';
+        },
         toplevelState() { return host.toplevel; },
         beginMove(device, x, y, time) { host.calls.push(['beginMove', device, x, y, time]); },
         runScript(script) { page.run(script); },
@@ -205,6 +216,48 @@ test('unknown methods are refused', () => {
     assert.throws(() => controller.call('win.explode'), /Unknown call: win.explode/);
     assert.throws(() => controller.call(), /Unknown call: undefined/);
     assert.deepEqual(host.calls, []);
+});
+
+// ---- actions ---------------------------------------------------------------
+
+test('actions.add adds the action with its shortcuts', () => {
+    const { controller, host } = setup();
+    assert.equal(controller.call('actions.add', { name: 'find', accels: ['<Control>f'] }), null);
+    assert.deepEqual(host.calls, [['addAction', 'find', ['<Control>f']]]);
+});
+
+test('actions.add takes no shortcuts as none', () => {
+    const { controller, host } = setup();
+    controller.call('actions.add', { name: 'find' });
+    assert.deepEqual(host.calls, [['addAction', 'find', []]]);
+});
+
+test('actions.add refuses a name or shortcuts that are not strings', () => {
+    const { controller, host } = setup();
+    assert.throws(() => controller.call('actions.add', { name: 1 }), /Bad action/);
+    assert.throws(() => controller.call('actions.add', { name: 'a', accels: '<Control>a' }), /Bad action/);
+    assert.throws(() => controller.call('actions.add', { name: 'a', accels: [1] }), /Bad action/);
+    assert.throws(() => controller.call('actions.add', null), /Bad action/);
+    assert.deepEqual(host.calls, []);
+});
+
+test('an added action tells the page when it runs', () => {
+    const { controller, host } = setup();
+    controller.call('actions.add', { name: 'find', accels: ['<Control>f'] });
+    controller.call('actions.activate', { name: 'win.find' });
+    assert.deepEqual(host.emitted(), [{ name: 'action', detail: { name: 'find' } }]);
+});
+
+test('actions.activate runs any action by its full name', () => {
+    const { controller, host } = setup();
+    assert.equal(controller.call('actions.activate', { name: 'app.quit' }), null);
+    assert.deepEqual(host.calls, [['activateAction', 'app.quit']]);
+});
+
+test('actions.activate refuses an action there is none of', () => {
+    const { controller } = setup();
+    assert.throws(() => controller.call('actions.activate', { name: 'win.missing' }), /No such action: win.missing/);
+    assert.throws(() => controller.call('actions.activate', {}), /No such action/);
 });
 
 // ---- window-state events ---------------------------------------------------

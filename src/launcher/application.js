@@ -5,6 +5,7 @@ import Gtk from 'gi://Gtk?version=4.0';
 import Adw from 'gi://Adw?version=1';
 import System from 'system';
 
+import { installAppActions } from './actions.js';
 import { Desktop } from './desktop.js';
 import { iconApi } from './icons.js';
 import { gtkStrings, readCatalogue, stringApi, stringsScript } from './strings.js';
@@ -40,6 +41,7 @@ export function run(id, title, width = 1000, height = 680, frontend = 'frontend'
 
     app.connect('startup', () => {
         Gtk.Window.set_default_icon_name(id);
+        installAppActions(app);
     });
 
     app.connect('activate', () => {

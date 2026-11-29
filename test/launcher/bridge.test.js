@@ -103,6 +103,40 @@ test('app.win calls post their methods with null args', () => {
     assert.ok(posted.every((m) => m.args === null));
 });
 
+test('app.actions.add posts the name and shortcuts', () => {
+    const bridge = loadBridge();
+    bridge.page.run("app.actions.add('find', ['<Control>f'], () => {});");
+    assert.deepEqual(bridge.posted(), [{ method: 'actions.add', args: { name: 'find', accels: ['<Control>f'] } }]);
+});
+
+test('app.actions.activate posts the full name', () => {
+    const bridge = loadBridge();
+    bridge.page.run("app.actions.activate('app.quit');");
+    assert.deepEqual(bridge.posted(), [{ method: 'actions.activate', args: { name: 'app.quit' } }]);
+});
+
+test('an action\'s callback runs when the launcher says it ran, and no other\'s', () => {
+    const bridge = loadBridge();
+    bridge.page.run(`
+        app.actions.add('find', [], () => __heard.push('find'));
+        app.actions.add('save', [], () => __heard.push('save'));
+    `);
+    bridge.emit('action', { name: 'find' });
+    bridge.emit('action', { name: 'other' });
+    bridge.emit('action', null);
+    assert.deepEqual(bridge.heard(), ['find']);
+});
+
+test('adding an action again replaces its callback', () => {
+    const bridge = loadBridge();
+    bridge.page.run(`
+        app.actions.add('find', [], () => __heard.push('old'));
+        app.actions.add('find', [], () => __heard.push('new'));
+    `);
+    bridge.emit('action', { name: 'find' });
+    assert.deepEqual(bridge.heard(), ['new']);
+});
+
 test('app.win methods work unbound, as the menu passes them', () => {
     const bridge = loadBridge();
     bridge.page.run('const { close } = app.win; close();');

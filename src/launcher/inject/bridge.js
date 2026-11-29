@@ -22,6 +22,11 @@
         return () => listeners.get(name).delete(callback);
     };
 
+    // The page's own actions, by name, run by their shortcuts.
+    const actions = new Map();
+
+    on('action', (detail) => actions.get(detail?.name)?.());
+
     Object.defineProperty(window, '__appEmit', {
         value(name, detail) {
             for (const callback of listeners.get(name) ?? []) {
@@ -52,6 +57,15 @@
         strings: {
             get: (msgid, context) => lookup(strings.app, msgid, context),   // the app's own
             gtk: (msgid) => lookup(strings.gtk, msgid),         // GTK's, for lib/
+        },
+        actions: {
+            // win.<name>, run by any of `accels` ('<Control>f', 'F10', ...).
+            add(name, accels, callback) {
+                actions.set(name, callback);
+                return call('actions.add', { name, accels });
+            },
+            // Any action by its full name: 'app.quit', 'window.close', 'win.<name>'.
+            activate: (name) => call('actions.activate', { name }),
         },
         theme: {
             get: () => call('theme.get'),                       // { dark }

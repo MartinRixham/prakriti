@@ -73,6 +73,24 @@ symbolic theme, such as `actions/list-add-symbolic.svg`. A ListBox's `rows`
 are an array bound to the page: `push`, `splice` and the rest add and remove
 rows.
 
+## Keyboard shortcuts
+
+The launcher gives every app GNOME's own: Ctrl+Q runs `app.quit` and
+Ctrl+W GtkWindow's `window.close`. A `MenuButton(menu, true)` is the
+primary menu, which F10 opens and closes.
+
+A page adds shortcuts of its own as GTK actions, `win.<name>`, run by any of
+the accelerators given in GTK's form. They are GTK's, so they work wherever
+the focus is in the window, an entry included:
+
+```js
+app.actions.add('find', ['<Control>f'], () => search.open());
+app.actions.activate('app.quit');     // any action, by its full name
+```
+
+Both return a promise that rejects for a bad name or accelerator, or an
+action there is none of. Adding an action again replaces it.
+
 ## Running the tests
 
 The unit tests are plain GJS, with no dependencies beyond `gjs` itself.

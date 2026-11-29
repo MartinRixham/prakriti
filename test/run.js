@@ -33,7 +33,11 @@ globalThis.app = {
     win: {
         closed: false,
         close() { this.closed = true; },
-    }
+    },
+    actions: {
+        activated: [],
+        activate(name) { this.activated.push(name); },
+    },
 };
 
 await run(ARGV[0] ?? '');

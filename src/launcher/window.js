@@ -4,6 +4,7 @@ import Gtk from 'gi://Gtk?version=4.0';
 import Adw from 'gi://Adw?version=1';
 import WebKit from 'gi://WebKit?version=6.0';
 
+import { addWindowAction } from './actions.js';
 import { WindowController } from './window-controller.js';
 import { onCall, onMessage } from './messaging.js';
 import { createPopups } from './popup.js';
@@ -59,6 +60,11 @@ export class AppWindow {
                         controllers.get_item(i).reset();
                     }
                 },
+                addAction: (name, accels, activated) => addWindowAction(app, win, name, accels, activated),
+                // From the view, as Gtk.Widget's: the window's own
+                // activate_action is Gio.ActionGroup's, which takes names
+                // without their prefix and says nothing of what it did.
+                activateAction: (name) => view.activate_action(name, null),
                 runScript: (script) => runScript(view, script),
                 closePopups: () => popups.closeAll(),
                 later(milliseconds, fn) {

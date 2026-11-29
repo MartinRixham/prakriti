@@ -3,11 +3,11 @@ import { MainMenu } from '../../src/frontend/main-menu.js';
 
 suite('frontend/main-menu');
 
-test('Close app from main menu', async () => {
+test('Quit in the main menu quits the app', async () => {
 
     const menu = new MainMenu();
 
     menu.activate([1, 0])
 
-    assert.ok(app.win.closed);
+    assert.deepEqual(app.actions.activated, ['app.quit']);
 });

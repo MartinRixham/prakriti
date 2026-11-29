@@ -10,11 +10,7 @@ export function MainMenu() {
             { label: _("About App") },
         ],
         [
-            {
-                label: _("Quit"), action: () => {
-                    app.win.close();
-                }
-            },
+            { label: _("Quit"), action: () => app.actions.activate('app.quit') },
         ],
     ]);
 }

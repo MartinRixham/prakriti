@@ -10,6 +10,6 @@ export function AppHeader() {
     return new HeaderBar(
         _("App"),
         [new Button(_("New"), "actions/list-add-symbolic.svg", () => { })],
-        [new MenuButton(new MainMenu())]
+        [new MenuButton(new MainMenu(), true)]
     );
 }
