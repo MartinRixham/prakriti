@@ -170,6 +170,12 @@ test('the app has a quit action on ctrl+q', () => {
     assert.ok(app.lookup_action('quit'));
 });
 
+test('the app has a help action on F1', () => {
+    installed();
+    assert.deepEqual(app.get_accels_for_action('app.help'), ['F1']);
+    assert.ok(app.lookup_action('help'));
+});
+
 test('app.about shows the about dialog over the window, from the metainfo and about', async () => {
     installed();
     const { win, view } = await openWindow();

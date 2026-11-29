@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<page xmlns="http://projectmallard.org/1.0/"
+      type="topic" style="task"
+      id="shortcuts">
+
+  <info>
+    <link type="guide" xref="index#using"/>
+    <desc>Use App from the keyboard.</desc>
+  </info>
+
+  <title>Keyboard shortcuts</title>
+
+  <table frame="top bottom" rules="rows">
+    <tr>
+      <td><p><key>F1</key></p></td>
+      <td><p>Open this help.</p></td>
+    </tr>
+    <tr>
+      <td><p><key>F10</key></p></td>
+      <td><p>Open or close the main menu.</p></td>
+    </tr>
+    <tr>
+      <td><p><keyseq><key>Ctrl</key><key>W</key></keyseq></p></td>
+      <td><p>Close the window.</p></td>
+    </tr>
+    <tr>
+      <td><p><keyseq><key>Ctrl</key><key>Q</key></keyseq></p></td>
+      <td><p>Quit App.</p></td>
+    </tr>
+  </table>
+
+  <p>In the main menu, press the <key>↑</key> and <key>↓</key> arrow keys to
+  move between its items, <key>Home</key> and <key>End</key> to go to the
+  first and last, <key>Enter</key> to choose one, and <key>Esc</key> to
+  close the menu.</p>
+
+  <p>Press <key>Tab</key> to move between the widgets in the window, and
+  <key>Space</key> to press a button or switch.</p>
+
+</page>

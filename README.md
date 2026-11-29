@@ -91,6 +91,19 @@ app.actions.activate('app.quit');     // any action, by its full name
 Both return a promise that rejects for a bad name or accelerator, or an
 action there is none of. Adding an action again replaces it.
 
+## Help
+
+`app.help`, on F1, opens the app's help in Yelp, as the demo's Help item
+does with `app.actions.activate('app.help')`. Write it as Mallard pages in
+`help/C`, starting with `index.page`, and install them with Meson's
+`gnome.yelp()` to `<prefix>/share/help/<lang>/<id>`, where Yelp finds
+`help:<id>` in the desktop's language. Run from the source tree, the
+launcher opens `help/C` beside `src/` by its path instead, untranslated.
+
+The demo's help is in `help/C`. `meson test` checks it with `yelp-check`
+(validate, links and orphans) when that is installed. A Flatpak app's
+help is inside its sandbox, where the desktop's Yelp cannot read it.
+
 ## Window state
 
 The window opens at the size it had when it was last closed, maximized if

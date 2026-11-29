@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<page xmlns="http://projectmallard.org/1.0/"
+      type="guide" style="task"
+      id="index">
+
+  <info>
+    <title type="text">App Help</title>
+  </info>
+
+  <title>App Help</title>
+
+  <p>App is a demo of Prakriti. It shows GNOME style widgets drawn on a web
+  page, in a window that follows your desktop's style.</p>
+
+  <section id="gallery" style="2column">
+    <title>The gallery</title>
+  </section>
+
+  <section id="using" style="2column">
+    <title>Using App</title>
+  </section>
+
+</page>

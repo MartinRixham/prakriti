@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: org.example.App\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 17:30+0000\n"
+"POT-Creation-Date: 2026-11-29 17:47+0000\n"
 "Language-Team: German\n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
@@ -27,7 +27,11 @@ msgid ""
 "A demo of Prakriti, a WebKit container for GNOME style apps. Its page is "
 "drawn in HTML, with GTK and libadwaita widgets that follow the desktop's "
 "light or dark style, accent colour and window buttons."
-msgstr "Eine Demo von Prakriti, einem WebKit-Container für Apps im GNOME-Stil. Die Seite ist in HTML gezeichnet, mit GTK- und libadwaita-Widgets, die dem hellen oder dunklen Stil, der Akzentfarbe und den Fensterknöpfen der Arbeitsumgebung folgen."
+msgstr ""
+"Eine Demo von Prakriti, einem WebKit-Container für Apps im GNOME-Stil. Die "
+"Seite ist in HTML gezeichnet, mit GTK- und libadwaita-Widgets, die dem "
+"hellen oder dunklen Stil, der Akzentfarbe und den Fensterknöpfen der "
+"Arbeitsumgebung folgen."
 
 #: data/org.example.App.metainfo.xml.in:40
 msgid "The first release."
@@ -159,10 +163,14 @@ msgid "Keyboard Shortcuts"
 msgstr "Tastenkürzel"
 
 #: src/frontend/main-menu.js:10
+msgid "Help"
+msgstr "Hilfe"
+
+#: src/frontend/main-menu.js:11
 msgid "About App"
 msgstr "Info zu App"
 
-#: src/frontend/main-menu.js:13
+#: src/frontend/main-menu.js:14
 msgid "Quit"
 msgstr "Beenden"
 

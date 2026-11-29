@@ -28,6 +28,7 @@ import './launcher/icons.test.js';
 import './launcher/strings.test.js';
 import './launcher/metainfo.test.js';
 import './launcher/window-state.test.js';
+import './launcher/help.test.js';
 
 import { run } from './harness.js';
 

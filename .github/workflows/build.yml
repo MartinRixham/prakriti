@@ -19,12 +19,12 @@ jobs:
     steps:
       - name: Install dependencies
         # JavaScriptCore 6.0 (from webkitgtk6.0) is loaded by the messaging tests.
-        # appstream validates the metainfo.
+        # appstream validates the metainfo, and yelp-tools the help.
         # The integration tests also need libadwaita, and run in a headless
         # mutter on a session bus from dbus-daemon, rendering in software.
         run: >-
           dnf install -y --setopt=install_weak_deps=False
-          gjs meson ninja-build gettext appstream webkitgtk6.0 libadwaita mutter dbus-daemon
+          gjs meson ninja-build gettext appstream yelp-tools webkitgtk6.0 libadwaita mutter dbus-daemon
       - uses: actions/checkout@v4
       - name: Configure
         # Fail here, rather than skip the integration tests, if mutter is missing.

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: org.example.App\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 17:30+0000\n"
+"POT-Creation-Date: 2026-11-29 17:47+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -163,10 +163,14 @@ msgid "Keyboard Shortcuts"
 msgstr ""
 
 #: src/frontend/main-menu.js:10
+msgid "Help"
+msgstr ""
+
+#: src/frontend/main-menu.js:11
 msgid "About App"
 msgstr ""
 
-#: src/frontend/main-menu.js:13
+#: src/frontend/main-menu.js:14
 msgid "Quit"
 msgstr ""
 

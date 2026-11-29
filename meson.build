@@ -5,6 +5,7 @@ project('prakriti',
 
 gjs = find_program('gjs')
 fs = import('fs')
+gnome = import('gnome')
 
 libdir = get_option('datadir') / meson.project_name()
 install_subdir('src/launcher', install_dir: libdir)
@@ -59,6 +60,8 @@ metainfo = i18n.merge_file(
   install_dir: get_option('datadir') / 'metainfo',
 )
 
+subdir('help')
+
 appstreamcli = find_program('appstreamcli', required: false)
 if appstreamcli.found()
   test('metainfo', appstreamcli, args: ['validate', '--no-net', '--explain', metainfo])
@@ -69,7 +72,7 @@ endif
 test_stage = custom_target('test-stage',
   output: 'test-stage.stamp',
   command: ['sh', '-c',
-    'rm -rf "$1" && mkdir -p "$1" && cp -R "$2/src" "$2/test" "$2/data" "$1" && touch "$3"',
+    'rm -rf "$1" && mkdir -p "$1" && cp -R "$2/src" "$2/test" "$2/data" "$2/help" "$1" && touch "$3"',
     'sh', meson.current_build_dir() / 'test-stage',
     meson.current_source_dir(), '@OUTPUT@'],
   build_by_default: true,
@@ -88,7 +91,7 @@ unit_suites = [
   'launcher/window-controller', 'launcher/popup-session', 'launcher/popups',
   'launcher/bridge', 'launcher/messaging', 'launcher/webview',
   'launcher/icons', 'launcher/strings', 'launcher/metainfo',
-  'launcher/window-state',
+  'launcher/window-state', 'launcher/help',
 ]
 foreach name : unit_suites
   test(name, gjs,

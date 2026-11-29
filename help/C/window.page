@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<page xmlns="http://projectmallard.org/1.0/"
+      type="topic" style="task"
+      id="window">
+
+  <info>
+    <link type="guide" xref="index#using"/>
+    <desc>The window's size, style and buttons.</desc>
+  </info>
+
+  <title>The window</title>
+
+  <section id="size">
+    <title>Size</title>
+    <p>App opens at the size its window had when you last closed it, and
+    maximized if it was. Double-click the header bar to maximize the window
+    or restore it, and drag the header bar to move the window.</p>
+  </section>
+
+  <section id="style">
+    <title>Style</title>
+    <p>App follows the style you choose for your desktop in
+    <app>Settings</app>: light or dark, and its accent colour. Change them
+    in the <gui>Appearance</gui> panel and App changes with them.</p>
+  </section>
+
+  <section id="buttons">
+    <title>Window buttons</title>
+    <p>The buttons to minimize, maximize and close the window are those your
+    desktop shows, on the side it shows them. App has the buttons that
+    every other app has.</p>
+  </section>
+
+</page>

@@ -7,6 +7,7 @@ export function MainMenu() {
         [
             { label: _("Preferences") },
             { label: _("Keyboard Shortcuts") },
+            { label: _("Help"), action: () => app.actions.activate('app.help') },
             { label: _("About App"), action: () => app.actions.activate('app.about') },
         ],
         [

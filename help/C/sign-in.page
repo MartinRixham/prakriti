@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<page xmlns="http://projectmallard.org/1.0/"
+      type="topic" style="task"
+      id="sign-in">
+
+  <info>
+    <link type="guide" xref="index#gallery"/>
+    <desc>Try the sign-in form in the <gui>Account</gui> group.</desc>
+  </info>
+
+  <title>Sign in</title>
+
+  <p>The <gui>Account</gui> group shows how an app asks you to sign in. It
+  does not sign you in to anything, and what you type is not kept.</p>
+
+  <steps>
+    <item>
+      <p>Type a name in the <gui>Name</gui> field. The <gui>Sign In</gui>
+      button can be pressed once the name is filled in.</p>
+    </item>
+    <item>
+      <p>Type a password in the <gui>Password</gui> field. It is shown as
+      dots.</p>
+    </item>
+    <item>
+      <p>Press <gui style="button">Sign In</gui>, or press
+      <key>Enter</key> in either field.</p>
+    </item>
+  </steps>
+
+  <p>A spinner turns beside the button while App pretends to sign in, and
+  after a moment the status below the form changes to <gui>Signed
+  in</gui>.</p>
+
+</page>

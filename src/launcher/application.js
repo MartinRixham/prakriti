@@ -7,6 +7,7 @@ import System from 'system';
 
 import { installAppActions } from './actions.js';
 import { Desktop } from './desktop.js';
+import { helpUri } from './help.js';
 import { iconApi } from './icons.js';
 import { readMetainfo } from './metainfo.js';
 import { gtkStrings, readCatalogue, stringApi, stringsScript } from './strings.js';
@@ -55,7 +56,7 @@ export function run(id, title, width = 1000, height = 680, frontend = 'frontend'
             logError(e, 'Reading the metainfo');
         }
 
-        installAppActions(app, about, metainfo);
+        installAppActions(app, about, metainfo, helpUri(app.application_id, programDir));
     });
 
     app.connect('activate', () => {

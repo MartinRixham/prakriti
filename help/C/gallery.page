@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<page xmlns="http://projectmallard.org/1.0/"
+      type="topic" style="task"
+      id="gallery">
+
+  <info>
+    <link type="guide" xref="index#gallery"/>
+    <desc>What each group of widgets in the window shows.</desc>
+  </info>
+
+  <title>Try out the widgets</title>
+
+  <p>The window shows the widgets in four groups. They respond as they
+  would in any GNOME app, but they are only for trying out: nothing is
+  printed, sent or saved.</p>
+
+  <terms>
+    <item>
+      <title><gui>Buttons</gui></title>
+      <p>Regular, flat, suggested and destructive buttons, the
+      <gui>Bold</gui>, <gui>Italic</gui> and <gui>Underline</gui> toggle
+      buttons, which stay pressed in until you press them again, and the
+      round <gui>Star</gui> and <gui>Send</gui> buttons. Hold the pointer
+      over a button that shows only an icon to see what it is for.</p>
+    </item>
+    <item>
+      <title><gui>Printing</gui></title>
+      <p>A list of settings, as in a print dialog: a <gui>Paper Size</gui>
+      to choose, the number of <gui>Copies</gui> from 1 to 99, and
+      switches for <gui>Print Both Sides</gui> and <gui>Notify When
+      Done</gui>. Click anywhere on a row with a switch or check box to
+      change it.</p>
+    </item>
+    <item>
+      <title><gui>Account</gui></title>
+      <p>A form to sign in with. See <link xref="sign-in"/>.</p>
+    </item>
+    <item>
+      <title><gui>Progress</gui></title>
+      <p>Drag the slider, or focus it and press the arrow keys, to fill the
+      progress bar from 0 to 100%.</p>
+    </item>
+  </terms>
+
+</page>

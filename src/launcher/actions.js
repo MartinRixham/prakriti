@@ -7,13 +7,14 @@ import Adw from 'gi://Adw?version=1';
 // The shortcuts every GNOME app has. window.close is GtkWindow's own action.
 export const APP_ACCELS = {
     'app.quit': ['<Control>q'],
+    'app.help': ['F1'],
     'window.close': ['<Control>w'],
 };
 
 // The about dialog shows `metainfo`, as parseMetainfo() reads it, and then
 // `about`, the dialog's own properties (version, website, license_type,
-// developers, ...).
-export function installAppActions(app, about = {}, metainfo = null) {
+// developers, ...). Help opens `help`, by default help:<id>.
+export function installAppActions(app, about = {}, metainfo = null, help = null) {
     const quit = new Gio.SimpleAction({ name: 'quit' });
     // Closing each window, rather than app.quit(), lets them save their
     // state; the app ends with the last.
@@ -25,6 +26,20 @@ export function installAppActions(app, about = {}, metainfo = null) {
     const showAbout = new Gio.SimpleAction({ name: 'about' });
     showAbout.connect('activate', () => aboutDialog(app, about, metainfo).present(app.get_active_window()));
     app.add_action(showAbout);
+
+    const showHelp = new Gio.SimpleAction({ name: 'help' });
+    showHelp.connect('activate', () => {
+        const uri = help ?? `help:${app.application_id}`;
+        new Gtk.UriLauncher({ uri }).launch(app.get_active_window(), null, (launcher, result) => {
+            try {
+                launcher.launch_finish(result);
+            }
+            catch (e) {
+                logError(e, `Opening ${uri}`);
+            }
+        });
+    });
+    app.add_action(showHelp);
 
     for (const [action, accels] of Object.entries(APP_ACCELS)) {
         app.set_accels_for_action(action, accels);
