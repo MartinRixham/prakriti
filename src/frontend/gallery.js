@@ -60,15 +60,15 @@ export class Gallery {
 
     status = new Label(_("Not signed in"), ['dim-label']);
 
-    spinner = new Spinner(false);
+    busy = new Spinner(false);
 
     signIn = new Button(_("Sign In"), "", () => {
         this.signIn.sensitive = false;
-        this.spinner.spinning = true;
+        this.busy.spinning = true;
         this.status.text = _("Signing in…");
 
         setTimeout(() => {
-            this.spinner.spinning = false;
+            this.busy.spinning = false;
             this.signIn.sensitive = true;
             this.status.text = _("Signed in");
         }, 1500);
