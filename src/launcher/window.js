@@ -7,6 +7,7 @@ import WebKit from 'gi://WebKit?version=6.0';
 import { addWindowAction } from './actions.js';
 import { WindowController } from './window-controller.js';
 import { onCall, onMessage } from './messaging.js';
+import { buildNotification } from './notifications.js';
 import { createPopups } from './popup.js';
 import { makeContentManager, makeSettings, makeTransparent, runScript } from './webview.js';
 
@@ -15,6 +16,8 @@ export class AppWindow {
     win;
 
     view;
+
+    controller;
 
     // `state` keeps the window's size and maximized state between runs (see
     // WindowState); without it the window opens at width × height.
@@ -70,6 +73,8 @@ export class AppWindow {
                 // activate_action is Gio.ActionGroup's, which takes names
                 // without their prefix and says nothing of what it did.
                 activateAction: (name) => view.activate_action(name, null),
+                sendNotification: (spec) => app.send_notification(spec.id, buildNotification(spec)),
+                withdrawNotification: (id) => app.withdraw_notification(id),
                 runScript: (script) => runScript(view, script),
                 setZoom: (zoom) => { view.zoom_level = zoom; },
                 closePopups: () => popups.closeAll(),
@@ -83,6 +88,7 @@ export class AppWindow {
             desktop,
             api,
         );
+        this.controller = controller;
 
         onCall(contentManager, 'app', (msg) => controller.call(msg?.method, msg?.args));
         onMessage(contentManager, 'appDesktopStyle', () => controller.desktopStyleRequested());

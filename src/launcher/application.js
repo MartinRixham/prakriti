@@ -10,6 +10,7 @@ import { Desktop } from './desktop.js';
 import { helpUri } from './help.js';
 import { iconApi } from './icons.js';
 import { readMetainfo } from './metainfo.js';
+import { installNotificationAction } from './notifications.js';
 import { gtkStrings, readCatalogue, stringApi, stringsScript } from './strings.js';
 import { AppWindow } from './window.js';
 import { WindowState } from './window-state.js';
@@ -57,6 +58,15 @@ export function run(id, title, width = 1000, height = 680, frontend = 'frontend'
         }
 
         installAppActions(app, about, metainfo, helpUri(app.application_id, programDir));
+
+        // Clicking a notification brings the window back, as in GTK apps;
+        // its buttons leave that to the page.
+        installNotificationAction(app, (id, button) => {
+            if (main) {
+                if (button < 0) main.win.present();
+                main.controller.notificationActivated(id, button);
+            }
+        });
     });
 
     app.connect('activate', () => {

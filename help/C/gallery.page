@@ -30,6 +30,10 @@
       switches for <gui>Print Both Sides</gui> and <gui>Notify When
       Done</gui>. Click anywhere on a row with a switch or check box to
       change it.</p>
+      <p>Click <gui style="button">Print</gui> to pretend to print. With
+      <gui>Notify When Done</gui> on, a notification says when it has
+      finished; click <gui style="button">Print Again</gui> in it to print
+      once more, or the notification itself to come back to the window.</p>
     </item>
     <item>
       <title><gui>Account</gui></title>

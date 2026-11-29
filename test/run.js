@@ -30,6 +30,7 @@ import './launcher/strings.test.js';
 import './launcher/metainfo.test.js';
 import './launcher/window-state.test.js';
 import './launcher/help.test.js';
+import './launcher/notifications.test.js';
 
 import { run } from './harness.js';
 
@@ -41,6 +42,11 @@ globalThis.app = {
     actions: {
         activated: [],
         activate(name) { this.activated.push(name); },
+    },
+    notifications: {
+        sent: [],
+        send(id, notification) { this.sent.push([id, notification]); },
+        withdraw() { },
     },
 };
 

@@ -1,3 +1,5 @@
+import { notificationSpec } from './notifications.js';
+
 export const WIN_ID = 'main';
 
 export const FOCUS_LOSS_GRACE_MILLISECONDS = 100;
@@ -83,11 +85,26 @@ export class WindowController {
                 }
                 return null;
             }
+            case 'notifications.send':
+                host.sendNotification(notificationSpec(args));
+                return null;
+            case 'notifications.withdraw': {
+                const id = args?.id;
+                if (typeof id !== 'string' || !id) throw new Error('A notification needs an id');
+                host.withdrawNotification(id);
+                return null;
+            }
             case 'theme.get':
                 return { dark: this.#desktop.dark() };
             default:
                 throw new Error(`Unknown call: ${method}`);
         }
+    }
+
+    // The notification `id`, or its button `button` (-1 for neither), was
+    // clicked.
+    notificationActivated(id, button) {
+        this.#host.runScript(emitScript('notification', { id, button }));
     }
 
     recordPress(device, x, y, time) {
@@ -114,9 +131,10 @@ export class WindowController {
     stateChanged() {
         const state = this.state();
         const key = JSON.stringify(state);
-        if (key === this.#lastState) return;
-        this.#lastState = key;
-        this.#host.runScript(emitScript('window-state', state));
+        if (key !== this.#lastState) {
+            this.#lastState = key;
+            this.#host.runScript(emitScript('window-state', state));
+        }
     }
 
     // Gaining the focus is reported at once, losing it only if it lasts.
@@ -145,7 +163,8 @@ export class WindowController {
     }
 
     #sendDesktopStyle() {
-        if (!this.#wantsDesktopStyle) return;
-        this.#host.runScript(desktopStyleScript(this.#desktop));
+        if (this.#wantsDesktopStyle) {
+            this.#host.runScript(desktopStyleScript(this.#desktop));
+        }
     }
 }

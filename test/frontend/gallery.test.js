@@ -64,3 +64,34 @@ test('Signing in shows the spinner until it is done', async () => {
     gallery.signIn.activate();
     assert.ok(gallery.busy.spinning);
 });
+
+test('Printing, with Notify When Done on, ends in a notification', async () => {
+    const gallery = new Gallery();
+    app.notifications.sent = [];
+
+    gallery.startPrinting();
+    assert.ok(!gallery.print.sensitive);
+    assert.ok(gallery.printBusy.spinning);
+
+    gallery.donePrinting();
+    assert.ok(gallery.print.sensitive);
+    assert.ok(!gallery.printBusy.spinning);
+    assert.equal(gallery.printStatus.text, 'Printed');
+
+    const [[id, notification]] = app.notifications.sent;
+    assert.equal(id, 'printed');
+    assert.equal(notification.title, 'Document Printed');
+
+    notification.buttons[0].onClicked();
+    assert.ok(gallery.printBusy.spinning, 'Print Again prints again');
+});
+
+test('Printing with Notify When Done off sends no notification', async () => {
+    const gallery = new Gallery();
+    app.notifications.sent = [];
+
+    gallery.notify.active = false;
+    gallery.donePrinting();
+
+    assert.deepEqual(app.notifications.sent, []);
+});

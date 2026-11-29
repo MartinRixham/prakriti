@@ -46,6 +46,14 @@ export class Gallery {
 
     printing;
 
+    notify = new Switch(_("Notify When Done"), () => { }, true);
+
+    printStatus = new Label(_("Not printed"), ['dim-label']);
+
+    printBusy = new Spinner(false);
+
+    print = new Button(_("Print"), "", () => this.startPrinting(), ["suggested-action"]);
+
     // Account
 
     accountHeading = new Label(_("Account"), ['heading']);
@@ -89,7 +97,6 @@ export class Gallery {
 
     constructor() {
         const bothSides = new CheckButton();
-        const notify = new Switch(_("Notify When Done"), () => { }, true);
 
         this.printing = new ListBox([
             new ActionRow(_("Paper Size"), "", [
@@ -99,10 +106,36 @@ export class Gallery {
                 new SpinButton(1, 99, 1, () => { }, 1, 0, _("Copies")),
             ]),
             new ActionRow(_("Print Both Sides"), "", [], bothSides, [bothSides]),
-            new ActionRow(_("Notify When Done"), _("Show a notification when the job has printed"), [notify], notify),
+            new ActionRow(_("Notify When Done"), _("Show a notification when the job has printed"), [this.notify], this.notify),
         ]);
 
         this.signIn.sensitive = false;
+    }
+
+    // Prints for a moment, and then, if Notify When Done is on, says so in
+    // a notification whose Print Again button prints again.
+    startPrinting() {
+        this.print.sensitive = false;
+        this.printBusy.spinning = true;
+        this.printStatus.text = _("Printing…");
+
+        setTimeout(() => this.donePrinting(), 2000);
+    }
+
+    donePrinting() {
+        this.print.sensitive = true;
+        this.printBusy.spinning = false;
+        this.printStatus.text = _("Printed");
+
+        if (this.notify.active) {
+            app.notifications.send('printed', {
+                title: _("Document Printed"),
+                body: _("Your document has finished printing"),
+                icon: 'printer-symbolic',
+                buttons: [{ label: _("Print Again"), onClicked: () => this.startPrinting() }],
+                onClicked: () => { this.printStatus.text = _("Printed, and seen"); },
+            });
+        }
     }
 
     async onBind(element) {

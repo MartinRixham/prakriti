@@ -27,6 +27,17 @@
 
     on('action', (detail) => actions.get(detail?.name)?.());
 
+    // What clicking each notification, and each of its buttons, runs, by
+    // the notification's id.
+    const notifications = new Map();
+
+    on('notification', (detail) => {
+        const clicked = notifications.get(detail?.id);
+        if (clicked) {
+            (detail.button < 0 ? clicked.onClicked : clicked.buttons[detail.button])?.();
+        }
+    });
+
     Object.defineProperty(window, '__appEmit', {
         value(name, detail) {
             for (const callback of listeners.get(name) ?? []) {
@@ -66,6 +77,23 @@
             },
             // Any action by its full name: 'app.quit', 'window.close', 'win.<name>'.
             activate: (name) => call('actions.activate', { name }),
+        },
+        notifications: {
+            // Shows notification `id`, replacing any shown with that id.
+            // `priority` is 'low', 'normal', 'high' or 'urgent'; `icon` a
+            // themed icon's name; `buttons` [{ label, onClicked }].
+            // Clicking the notification brings the window back and runs
+            // `onClicked`.
+            send(id, { title, body, icon, priority, buttons = [], onClicked } = {}) {
+                notifications.set(id, { onClicked, buttons: buttons.map((button) => button?.onClicked) });
+                return call('notifications.send', {
+                    id, title, body, icon, priority, buttons: buttons.map((button) => button?.label),
+                });
+            },
+            withdraw(id) {
+                notifications.delete(id);
+                return call('notifications.withdraw', { id });
+            },
         },
         theme: {
             get: () => call('theme.get'),                       // { dark }

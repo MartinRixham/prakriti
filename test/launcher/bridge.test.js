@@ -374,3 +374,42 @@ test('app.strings work with no strings handed over', () => {
 test('the bridge takes the strings out of the page\'s globals', () => {
     assert.equal(loadStrings().page.get('typeof window.__appStrings'), 'undefined');
 });
+
+// ---- notifications --------------------------------------------------------
+
+test('app.notifications.send posts the notification with its buttons\' labels', () => {
+    const bridge = loadBridge();
+    bridge.page.run(`app.notifications.send('done', {
+        title: 'Done', body: 'All of it', priority: 'high',
+        buttons: [{ label: 'Again', onClicked: () => {} }],
+    });`);
+    assert.deepEqual(bridge.posted(), [{ method: 'notifications.send', args: {
+        id: 'done', title: 'Done', body: 'All of it', priority: 'high', buttons: ['Again'],
+    } }]);
+});
+
+test('clicking a notification or its buttons runs their callbacks', () => {
+    const bridge = loadBridge();
+    bridge.page.run(`app.notifications.send('done', {
+        title: 'Done',
+        onClicked: () => __heard.push('clicked'),
+        buttons: [{ label: 'Again', onClicked: () => __heard.push('again') }, { label: 'Undo' }],
+    });`);
+    bridge.emit('notification', { id: 'done', button: -1 });
+    bridge.emit('notification', { id: 'done', button: 0 });
+    bridge.emit('notification', { id: 'done', button: 1 });
+    bridge.emit('notification', { id: 'other', button: -1 });
+    bridge.emit('notification', null);
+    assert.deepEqual(bridge.heard(), ['clicked', 'again']);
+});
+
+test('a withdrawn notification\'s callbacks no longer run', () => {
+    const bridge = loadBridge();
+    bridge.page.run(`
+        app.notifications.send('done', { title: 'Done', onClicked: () => __heard.push('clicked') });
+        app.notifications.withdraw('done');
+    `);
+    bridge.emit('notification', { id: 'done', button: -1 });
+    assert.deepEqual(bridge.heard(), []);
+    assert.deepEqual(bridge.posted().at(-1), { method: 'notifications.withdraw', args: { id: 'done' } });
+});

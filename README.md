@@ -127,6 +127,36 @@ The demo's help is in `help/C`. `meson test` checks it with `yelp-check`
 (validate, links and orphans) when that is installed. A Flatpak app's
 help is inside its sandbox, where the desktop's Yelp cannot read it.
 
+## Notifications
+
+`app.notifications.send(id, notification)` shows a desktop notification
+through GApplication's `GNotification`, so it goes to GNOME Shell, or to the
+notification portal in a Flatpak. Sending one again with the same `id`
+replaces it, and `app.notifications.withdraw(id)` takes it away:
+
+```js
+app.notifications.send('printed', {
+    title: _('Document Printed'),               // required
+    body: _('Your document has finished printing'),
+    icon: 'printer-symbolic',                   // a themed icon's name
+    priority: 'normal',                         // 'low', 'normal', 'high' or 'urgent'
+    buttons: [{ label: _('Print Again'), onClicked: () => print() }],
+    onClicked: () => showDocument(),
+});
+```
+
+Clicking the notification brings the window back, as in GTK apps, and then
+runs `onClicked`; a button runs its own `onClicked` and leaves the window
+as it is. Both reach the page through the app action `app.notification`,
+while the app is running. Both send and withdraw return a promise that
+rejects for a notification with no `id` or `title`, or a bad field.
+
+GNOME Shell shows an app's notifications only when its `.desktop` file,
+named after the app's id, is installed; mark that file with
+`X-GNOME-UsesNotifications=true` to list the app in Settings, under
+Notifications, as the demo's is. The demo's Print button, in its
+Printing group, sends one when Notify When Done is on.
+
 ## Window state
 
 The window opens at the size it had when it was last closed, maximized if

@@ -37,6 +37,9 @@ function fakeHost(initial = {}) {
             activated?.();
             return !!activated || name === 'app.quit';
         },
+        notifications: [],
+        sendNotification(spec) { host.notifications.push(['send', spec]); },
+        withdrawNotification(id) { host.notifications.push(['withdraw', id]); },
         toplevelState() { return host.toplevel; },
         beginMove(device, x, y, time) { host.calls.push(['beginMove', device, x, y, time]); },
         runScript(script) { page.run(script); },
@@ -403,4 +406,32 @@ test('the page hears nothing, and nothing breaks, before it has the bridge', () 
         desktop.change({ dark: true });
     });
     assert.deepEqual(page.events(), []);
+});
+
+// ---- notifications --------------------------------------------------------
+
+test('notifications.send shows the notification the page asked for', () => {
+    const { controller, host } = setup();
+    controller.call('notifications.send', { id: 'done', title: 'Done', buttons: ['Again'] });
+    assert.deepEqual(host.notifications, [['send',
+        { id: 'done', title: 'Done', body: '', icon: '', priority: 'normal', buttons: ['Again'] }]]);
+});
+
+test('notifications.send refuses a notification with no title', () => {
+    const { controller, host } = setup();
+    assert.throws(() => controller.call('notifications.send', { id: 'done' }), /title/);
+    assert.deepEqual(host.notifications, []);
+});
+
+test('notifications.withdraw withdraws the notification by its id', () => {
+    const { controller, host } = setup();
+    controller.call('notifications.withdraw', { id: 'done' });
+    assert.throws(() => controller.call('notifications.withdraw', {}), /id/);
+    assert.deepEqual(host.notifications, [['withdraw', 'done']]);
+});
+
+test('notificationActivated tells the page which notification and button', () => {
+    const { controller, host } = setup();
+    controller.notificationActivated('done', 0);
+    assert.deepEqual(host.emitted(), [{ name: 'notification', detail: { id: 'done', button: 0 } }]);
 });
