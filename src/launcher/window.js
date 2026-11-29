@@ -71,6 +71,7 @@ export class AppWindow {
                 // without their prefix and says nothing of what it did.
                 activateAction: (name) => view.activate_action(name, null),
                 runScript: (script) => runScript(view, script),
+                setZoom: (zoom) => { view.zoom_level = zoom; },
                 closePopups: () => popups.closeAll(),
                 later(milliseconds, fn) {
                     GLib.timeout_add(GLib.PRIORITY_DEFAULT, milliseconds, () => {

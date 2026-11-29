@@ -76,14 +76,25 @@ rows.
 ## Desktop style
 
 The page follows the desktop's style as libadwaita apps do: light or dark,
-the accent colour, the window buttons' layout, and High Contrast (in
-Settings, Accessibility). `Application` marks the page's root for it:
-`data-theme="dark"`, `--accent-bg`, and the `high-contrast` class. With
-High Contrast, `lib/style.css` makes borders, dimmed text and focus rings
-stronger and outlines entries, cards, troughs and the header bar, as
-libadwaita does. An app's own CSS can do the same with
-`:root.high-contrast` rules, and should use `var(--border)`,
-`var(--dim-opacity)` and `var(--focus-ring)`, which follow it.
+the accent colour, the window buttons' layout, High Contrast (in Settings,
+Accessibility), and the interface and monospace fonts. `Application` marks
+the page's root for it: `data-theme="dark"`, `--accent-bg`, the
+`high-contrast` class, and the fonts as `--font-family`, `--font-size`,
+`--font-weight`, `--font-style`, `--monospace-font-family` and
+`--monospace-font-size`, which `lib/style.css` uses for the page's text and
+`.monospace`.
+
+Large Text, too, enlarges the page's text alone, as it does in GTK apps.
+(WebKit would zoom the whole page instead, so the launcher zooms the view
+back out and sends the font sizes enlarged.) Size text in `%` or `em`, as
+libadwaita's `.title-1` (181%) and `.caption` (82%) are, so that it follows
+the desktop's size; size the rest in `px`.
+
+With High Contrast, `lib/style.css` makes borders, dimmed text and focus
+rings stronger and outlines entries, cards, troughs and the header bar, as
+libadwaita does. An app's own CSS can do the same with `:root.high-contrast`
+rules, and should use `var(--border)`, `var(--dim-opacity)` and
+`var(--focus-ring)`, which follow it.
 
 ## Keyboard shortcuts
 

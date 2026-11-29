@@ -29,12 +29,16 @@ let registered = false;
 
 function fakeDesktop() {
     const desktop = {
-        values: { dark: false, accent: '#3584e4', buttonLayout: 'appmenu:close', highContrast: false },
+        values: { dark: false, accent: '#3584e4', buttonLayout: 'appmenu:close', highContrast: false,
+            font: { families: ['Adwaita Sans'], size: '11pt' }, monospaceFont: null, textScale: 1 },
         listeners: [],
         dark() { return desktop.values.dark; },
         accent() { return desktop.values.accent; },
         buttonLayout() { return desktop.values.buttonLayout; },
         highContrast() { return desktop.values.highContrast; },
+        font() { return desktop.values.font; },
+        monospaceFont() { return desktop.values.monospaceFont; },
+        textScale() { return desktop.values.textScale; },
         onChange(fn) { desktop.listeners.push(fn); },
         change(values) {
             Object.assign(desktop.values, values);
@@ -128,12 +132,18 @@ test('the page gets the desktop style once it asks, and again when it changes', 
     assert.equal(await evaluate(view, 'window.__appDesktopStyle'), undefined);
     await evaluate(view, 'window.webkit.messageHandlers.appDesktopStyle.postMessage(null)');
     await waitFor(() => evaluate(view, 'window.__appDesktopStyle'), 'the desktop style');
-    assert.deepEqual(await evaluate(view, '__appDesktopStyle'), { buttonLayout: 'appmenu:close', accent: '#3584e4', highContrast: false });
+    assert.deepEqual(await evaluate(view, '__appDesktopStyle'), {
+        buttonLayout: 'appmenu:close', accent: '#3584e4', highContrast: false,
+        font: { families: ['Adwaita Sans'], size: '11pt' }, monospaceFont: null,
+    });
 
     desktop.change({ accent: '', buttonLayout: 'close:', highContrast: true });
     await waitFor(async () => (await evaluate(view, '__appDesktopStyle')).buttonLayout === 'close:',
         'the new desktop style');
-    assert.deepEqual(await evaluate(view, '__appDesktopStyle'), { buttonLayout: 'close:', accent: null, highContrast: true });
+    assert.deepEqual(await evaluate(view, '__appDesktopStyle'), {
+        buttonLayout: 'close:', accent: null, highContrast: true,
+        font: { families: ['Adwaita Sans'], size: '11pt' }, monospaceFont: null,
+    });
 });
 
 test('the page opens a popup on its view', async () => {

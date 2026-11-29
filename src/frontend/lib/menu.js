@@ -1,3 +1,5 @@
+import { FONT_PROPERTIES } from './fonts.js';
+
 export class Menu {
 
     #sections;
@@ -15,6 +17,7 @@ export class Menu {
         const dark = root.dataset.theme === 'dark';
         const accent = root.style.getPropertyValue('--accent-bg').trim();
         const highContrast = root.classList.contains('high-contrast');
+        const fonts = Object.fromEntries(FONT_PROPERTIES.map((name) => [name, root.style.getPropertyValue(name).trim()]));
 
         return {
             sections: this.#sections.map((section) =>
@@ -22,6 +25,7 @@ export class Menu {
             dark,
             accent,
             highContrast,
+            fonts,
         };
     }
 

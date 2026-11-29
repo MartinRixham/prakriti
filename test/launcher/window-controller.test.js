@@ -24,6 +24,8 @@ function fakeHost(initial = {}) {
         maximize() { host.calls.push('maximize'); },
         unmaximize() { host.calls.push('unmaximize'); },
         closePopups() { host.calls.push('closePopups'); },
+        zooms: [],
+        setZoom(zoom) { host.zooms.push(zoom); },
         actions: new Map(),
         addAction(name, accels, activated) {
             host.calls.push(['addAction', name, accels]);
@@ -47,14 +49,18 @@ function fakeHost(initial = {}) {
     return Object.assign(host, initial);
 }
 
-function fakeDesktop(dark = false, accent = '#3584e4', buttonLayout = 'appmenu:close', highContrast = false) {
+function fakeDesktop(dark = false, accent = '#3584e4', buttonLayout = 'appmenu:close', highContrast = false,
+    font = { families: ['Adwaita Sans'], size: '11pt', weight: 400, style: 'normal' }, monospaceFont = null, textScale = 1) {
     const desktop = {
-        values: { dark, accent, buttonLayout, highContrast },
+        values: { dark, accent, buttonLayout, highContrast, font, monospaceFont, textScale },
         listeners: [],
         dark() { return desktop.values.dark; },
         accent() { return desktop.values.accent; },
         buttonLayout() { return desktop.values.buttonLayout; },
         highContrast() { return desktop.values.highContrast; },
+        font() { return desktop.values.font; },
+        monospaceFont() { return desktop.values.monospaceFont; },
+        textScale() { return desktop.values.textScale; },
         onChange(fn) { desktop.listeners.push(fn); },
         change(values) {
             Object.assign(desktop.values, values);
@@ -319,7 +325,10 @@ test('activeChanged ignores a focus blip, as when a popover opens', () => {
 test('desktopStyleRequested sends the style to the page', () => {
     const { controller, host } = setup();
     controller.desktopStyleRequested();
-    assert.deepEqual(host.page.get('__appDesktopStyle'), { buttonLayout: 'appmenu:close', accent: '#3584e4', highContrast: false });
+    assert.deepEqual(host.page.get('__appDesktopStyle'), {
+        buttonLayout: 'appmenu:close', accent: '#3584e4', highContrast: false,
+        font: { families: ['Adwaita Sans'], size: '11pt', weight: 400, style: 'normal' }, monospaceFont: null,
+    });
     assert.deepEqual(host.page.events().map((e) => e.type), ['appdesktopstyle']);
 });
 
@@ -340,7 +349,10 @@ test('a desktop change resends the style once the page has asked', () => {
     const { controller, host, desktop } = setup();
     controller.desktopStyleRequested();
     desktop.change({ accent: '', buttonLayout: 'close:' });
-    assert.deepEqual(host.page.get('__appDesktopStyle'), { buttonLayout: 'close:', accent: null, highContrast: false });
+    assert.deepEqual(host.page.get('__appDesktopStyle'), {
+        buttonLayout: 'close:', accent: null, highContrast: false,
+        font: { families: ['Adwaita Sans'], size: '11pt', weight: 400, style: 'normal' }, monospaceFont: null,
+    });
     assert.deepEqual(host.page.events().map((e) => e.type), ['appdesktopstyle', 'appdesktopstyle']);
     assert.deepEqual(host.emitted(), [{ name: 'theme', detail: { dark: false } }]);
 });
@@ -354,6 +366,22 @@ test('turning high contrast on or off resends the style', () => {
     assert.equal(host.page.get('__appDesktopStyle').highContrast, false);
 });
 
+test('the style carries the fonts, and a font change resends it', () => {
+    const { controller, host, desktop } = setup();
+    controller.desktopStyleRequested();
+    desktop.change({ font: { families: ['Cantarell'], size: '13.75pt' }, monospaceFont: { families: ['Source Code Pro'], size: '13.75pt' } });
+    const style = host.page.get('__appDesktopStyle');
+    assert.deepEqual(style.font, { families: ['Cantarell'], size: '13.75pt' });
+    assert.deepEqual(style.monospaceFont, { families: ['Source Code Pro'], size: '13.75pt' });
+});
+
+test('the view zooms out by the text scale at once, and again when it changes', () => {
+    const { host, desktop } = setup(undefined, fakeDesktop(false, '#3584e4', '', false, null, null, 1.25));
+    assert.deepEqual(host.zooms, [0.8]);
+    desktop.change({ textScale: 1 });
+    assert.deepEqual(host.zooms, [0.8, 1]);
+});
+
 test('the desktop style comes as a plain Event', () => {
     const { controller, host } = setup();
     host.page.run('addEventListener("appdesktopstyle", (e) => { globalThis.__kind = [e instanceof Event, e instanceof CustomEvent]; });');
@@ -362,9 +390,9 @@ test('the desktop style comes as a plain Event', () => {
 });
 
 test('the desktop style gives null for what is unknown', () => {
-    const { controller, host } = setup(undefined, fakeDesktop(false, '', ''));
+    const { controller, host } = setup(undefined, fakeDesktop(false, '', '', false, null));
     controller.desktopStyleRequested();
-    assert.deepEqual(host.page.get('__appDesktopStyle'), { buttonLayout: null, accent: null, highContrast: false });
+    assert.deepEqual(host.page.get('__appDesktopStyle'), { buttonLayout: null, accent: null, highContrast: false, font: null, monospaceFont: null });
 });
 
 test('the page hears nothing, and nothing breaks, before it has the bridge', () => {

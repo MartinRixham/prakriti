@@ -1,5 +1,6 @@
 import { Binding } from './datum/Datum.js';
 import { loadTemplate } from './files.js';
+import { applyFontProperties, fontProperties } from './fonts.js';
 
 export class Application {
 
@@ -30,6 +31,7 @@ export class Application {
                 root.style.removeProperty('--accent-bg');
             }
 
+            applyFontProperties(root, fontProperties(this.window.font, this.window.monospaceFont));
             root.classList.toggle('high-contrast', this.window.highContrast);
             root.classList.toggle('backdrop', !this.window.focused);
             root.classList.toggle('maximized', this.window.maximized);
@@ -66,9 +68,11 @@ export class Application {
 
     #watchDesktopStyle() {
         window.addEventListener('appdesktopstyle', () => {
-            const { buttonLayout, accent, highContrast } = window.__appDesktopStyle ?? {};
+            const { buttonLayout, accent, highContrast, font, monospaceFont } = window.__appDesktopStyle ?? {};
             this.window.accent = accent ?? '';
             this.window.highContrast = !!highContrast;
+            this.window.font = font ?? null;
+            this.window.monospaceFont = monospaceFont ?? null;
             this.window.setButtonLayout(buttonLayout ?? this.#defaultControlConfig);
         });
 

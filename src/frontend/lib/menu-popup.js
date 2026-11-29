@@ -1,3 +1,5 @@
+import { applyFontProperties } from './fonts.js';
+
 const handler = window.webkit.messageHandlers.appPopup;
 const { data = {} } = window.__appPopup;
 
@@ -7,6 +9,7 @@ root.style.colorScheme = theme;
 root.dataset.theme = theme;
 if (data.accent) root.style.setProperty('--accent-bg', data.accent);
 root.classList.toggle('high-contrast', !!data.highContrast);
+applyFontProperties(root, data.fonts ?? {});
 
 const popover = document.querySelector('.popover');
 const contents = document.querySelector('.popover-contents');

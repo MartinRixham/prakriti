@@ -40,7 +40,11 @@ html, body {
     overflow: hidden;
 }
 body {
-    font: 11pt "Adwaita Sans", Cantarell, system-ui, sans-serif;
+    /* The desktop's interface font, which Application sets (lib/fonts.js) */
+    font-family: var(--font-family, "Adwaita Sans"), Cantarell, system-ui, sans-serif;
+    font-size: var(--font-size, 11pt);
+    font-weight: var(--font-weight, 400);
+    font-style: var(--font-style, normal);
     color: var(--window-fg);
     -webkit-font-smoothing: antialiased;
 }
@@ -443,18 +447,21 @@ a:hover { text-decoration-thickness: 2px; }
     gap: 3px;
     padding: 6px 0;
 }
-.action-row .subtitle { font-size: 9pt; opacity: var(--dim-opacity); }
+.action-row .subtitle { font-size: 82%; opacity: var(--dim-opacity); }
 
-.title-1 { font-size: 20pt; font-weight: 800; margin: 0; }
-.title-2 { font-size: 15pt; font-weight: 800; margin: 0; }
-.title-3 { font-size: 15pt; font-weight: 700; margin: 0; }
-.title-4 { font-size: 13pt; font-weight: 700; margin: 0; }
+.title-1 { font-size: 181%; font-weight: 800; margin: 0; }
+.title-2 { font-size: 136%; font-weight: 800; margin: 0; }
+.title-3 { font-size: 136%; font-weight: 700; margin: 0; }
+.title-4 { font-size: 118%; font-weight: 700; margin: 0; }
 .heading { font-weight: 700; }
 .dim-label { opacity: var(--dim-opacity); }
 .body { margin: 0; line-height: 1.4; }
-.caption { font-size: 9pt; }
-.caption-heading { font-size: 9pt; font-weight: 700; }
-.monospace { font-family: "Adwaita Mono", monospace; }
+.caption { font-size: 82%; }
+.caption-heading { font-size: 82%; font-weight: 700; }
+.monospace {
+    font-family: var(--monospace-font-family, "Adwaita Mono"), monospace;
+    font-size: var(--monospace-font-size, 1em);
+}
 .numeric { font-variant-numeric: tabular-nums; }
 .label { white-space: nowrap; }
 .label.wrap { white-space: normal; overflow-wrap: anywhere; }

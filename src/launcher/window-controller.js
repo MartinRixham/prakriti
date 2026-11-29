@@ -6,8 +6,14 @@ function emitScript(name, detail) {
     return `window.__appEmit?.(${JSON.stringify(name)},${JSON.stringify(detail ?? null)})`;
 }
 
-function desktopStyleScript(buttonLayout, accent, highContrast) {
-    const style = { buttonLayout: buttonLayout || null, accent: accent || null, highContrast: !!highContrast };
+function desktopStyleScript(desktop) {
+    const style = {
+        buttonLayout: desktop.buttonLayout() || null,
+        accent: desktop.accent() || null,
+        highContrast: !!desktop.highContrast(),
+        font: desktop.font() ?? null,
+        monospaceFont: desktop.monospaceFont() ?? null,
+    };
     return `window.__appDesktopStyle=${JSON.stringify(style)};window.dispatchEvent(new Event('appdesktopstyle'))`;
 }
 
@@ -30,6 +36,7 @@ export class WindowController {
         this.#api = api;
         this.#desktop = desktop;
         desktop.onChange(() => this.desktopChanged());
+        this.#zoomOutTextScale();
     }
 
     call(method, args) {
@@ -125,12 +132,20 @@ export class WindowController {
     }
 
     desktopChanged() {
+        this.#zoomOutTextScale();
         this.#host.runScript(emitScript('theme', { dark: this.#desktop.dark() }));
         this.#sendDesktopStyle();
     }
 
+    // WebKit zooms the whole page by Large Text's scale. GTK enlarges only
+    // text, so the view zooms back out, and the page's font sizes, which come
+    // scaled, enlarge its text alone.
+    #zoomOutTextScale() {
+        this.#host.setZoom(1 / this.#desktop.textScale());
+    }
+
     #sendDesktopStyle() {
         if (!this.#wantsDesktopStyle) return;
-        this.#host.runScript(desktopStyleScript(this.#desktop.buttonLayout(), this.#desktop.accent(), this.#desktop.highContrast()));
+        this.#host.runScript(desktopStyleScript(this.#desktop));
     }
 }

@@ -31,6 +31,8 @@ function createPopover(opener, id, uri, anchor, data, session) {
         settings: makeSettings(),
     });
     makeTransparent(view);
+    // Zoomed out as its opener is, for Large Text.
+    view.zoom_level = opener.zoom_level;
 
     installStyle();
     const popover = new Gtk.Popover({

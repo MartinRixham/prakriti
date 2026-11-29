@@ -1,19 +1,21 @@
 import { assert, suite, test } from '../harness.js';
-import { Desktop } from '../../src/launcher/desktop.js';
+import { Desktop, cssFont } from '../../src/launcher/desktop.js';
 import { fakeGObject } from './fakes.js';
 
 suite('launcher/desktop');
 
-function fakeStyle(dark = false, accents = true, highContrast = false) {
+function fakeStyle(dark = false, accents = true, highContrast = false, monospace = 'Source Code Pro 10') {
     return fakeGObject({
         dark,
+        monospace_font_name: monospace,
         high_contrast: highContrast,
         system_supports_accent_colors: accents,
         get_accent_color_rgba: () => ({ red: 0x35 / 255, green: 0x84 / 255, blue: 0xe4 / 255, alpha: 1 })
     });
 }
 
-const fakeSettings = (layout = 'appmenu:close') => fakeGObject({ gtk_decoration_layout: layout });
+const fakeSettings = (layout = 'appmenu:close', font = 'Adwaita Sans 11', dpi = 96 * 1024) =>
+    fakeGObject({ gtk_decoration_layout: layout, gtk_font_name: font, gtk_xft_dpi: dpi });
 
 test('dark follows the style manager', () => {
     const style = fakeStyle(true);
@@ -62,8 +64,8 @@ test('onChange watches everything the style is made of', () => {
     const settings = fakeSettings();
     new Desktop(style, settings).onChange(() => { });
     assert.deepEqual(style.connected().sort(),
-        ['notify::accent-color', 'notify::dark', 'notify::high-contrast', 'notify::system-supports-accent-colors']);
-    assert.deepEqual(settings.connected(), ['notify::gtk-decoration-layout']);
+        ['notify::accent-color', 'notify::dark', 'notify::high-contrast', 'notify::monospace-font-name', 'notify::system-supports-accent-colors']);
+    assert.deepEqual(settings.connected(), ['notify::gtk-decoration-layout', 'notify::gtk-font-name', 'notify::gtk-xft-dpi']);
 });
 
 test('onChange calls back with the desktop on each change', () => {
@@ -90,4 +92,53 @@ test('onChange sees the new values', () => {
     style.dark = true;
     style.emit('notify::dark');
     assert.equal(dark, true);
+});
+
+test('font is GTK\'s interface font', () => {
+    assert.deepEqual(new Desktop(fakeStyle(), fakeSettings()).font(),
+        { families: ['Adwaita Sans'], size: '11pt', weight: 400, style: 'normal' });
+});
+
+test('font follows GTK\'s font as it changes', () => {
+    const settings = fakeSettings();
+    const desktop = new Desktop(fakeStyle(), settings);
+    settings.gtk_font_name = 'Cantarell Bold Italic 12';
+    assert.deepEqual(desktop.font(), { families: ['Cantarell'], size: '12pt', weight: 700, style: 'italic' });
+});
+
+test('textScale is Large Text\'s scale, from GTK\'s DPI', () => {
+    assert.equal(new Desktop(fakeStyle(), fakeSettings()).textScale(), 1);
+    assert.equal(new Desktop(fakeStyle(), fakeSettings(undefined, undefined, 120 * 1024)).textScale(), 1.25);
+    assert.equal(new Desktop(fakeStyle(), fakeSettings(undefined, undefined, -1)).textScale(), 1);
+});
+
+test('the fonts are scaled as text is', () => {
+    const desktop = new Desktop(fakeStyle(), fakeSettings(undefined, undefined, 120 * 1024));
+    assert.equal(desktop.font().size, '13.75pt');
+    assert.equal(desktop.monospaceFont().size, '12.5pt');
+});
+
+test('monospaceFont is libadwaita\'s monospace font', () => {
+    assert.deepEqual(new Desktop(fakeStyle(), fakeSettings()).monospaceFont(),
+        { families: ['Source Code Pro'], size: '10pt', weight: 400, style: 'normal' });
+});
+
+test('there is no monospace font before libadwaita 1.7, nor a watch on it', () => {
+    const style = fakeStyle();
+    delete style.monospace_font_name;
+    const desktop = new Desktop(style, fakeSettings());
+    desktop.onChange(() => { });
+    assert.equal(desktop.monospaceFont(), null);
+    assert.ok(!style.connected().includes('notify::monospace-font-name'));
+});
+
+test('cssFont reads a list of families, and a size in pixels', () => {
+    assert.deepEqual(cssFont('Cantarell,Noto Sans 20px'),
+        { families: ['Cantarell', 'Noto Sans'], size: '20px', weight: 400, style: 'normal' });
+});
+
+test('cssFont gives no size for a font without one, and null for none', () => {
+    assert.equal(cssFont('Cantarell').size, undefined);
+    assert.equal(cssFont(''), null);
+    assert.equal(cssFont(null), null);
 });

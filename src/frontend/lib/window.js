@@ -8,6 +8,12 @@ export class Window {
 
     highContrast = false;
 
+    // The desktop's fonts, as the launcher sends them; null for the
+    // stylesheet's own.
+    font = null;
+
+    monospaceFont = null;
+
     focused = true;
 
     maximized = false;

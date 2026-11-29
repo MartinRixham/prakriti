@@ -4,6 +4,7 @@ import './frontend/lib/close.test.js';
 import './frontend/lib/minimize.test.js';
 import './frontend/lib/maximize.test.js';
 import './frontend/lib/button.test.js';
+import './frontend/lib/fonts.test.js';
 import './frontend/lib/toggles.test.js';
 import './frontend/lib/entry.test.js';
 import './frontend/lib/spin-button.test.js';
