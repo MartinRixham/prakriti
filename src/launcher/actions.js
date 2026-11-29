@@ -15,7 +15,11 @@ export const APP_ACCELS = {
 // developers, ...).
 export function installAppActions(app, about = {}, metainfo = null) {
     const quit = new Gio.SimpleAction({ name: 'quit' });
-    quit.connect('activate', () => app.quit());
+    // Closing each window, rather than app.quit(), lets them save their
+    // state; the app ends with the last.
+    quit.connect('activate', () => {
+        for (const win of app.get_windows()) win.close();
+    });
     app.add_action(quit);
 
     const showAbout = new Gio.SimpleAction({ name: 'about' });

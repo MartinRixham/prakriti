@@ -67,14 +67,14 @@ function closeLast() {
 
 // A window on fixtures/window.html, its page loaded. `bridge` is what the
 // launcher injects.
-async function openWindow(title, api = {}, bridge = BRIDGE) {
+async function openWindow(title, api = {}, bridge = BRIDGE, state = null) {
     if (!registered) {
         app.register(null);
         registered = true;
     }
     closeLast();
     const desktop = fakeDesktop();
-    const appWindow = new AppWindow(app, title, 400, 300, fixture('window.html'), api, desktop, bridge);
+    const appWindow = new AppWindow(app, title, 400, 300, fixture('window.html'), api, desktop, bridge, state);
     last = appWindow;
     await loaded(appWindow.view);
     await waitFor(() => appWindow.win.get_mapped(), 'the window to map');
@@ -210,6 +210,55 @@ test('the page cannot add a bad action or shortcut, nor run one there is none of
     assert.equal(await failure("app.actions.add('a.b', [], () => {})"), 'Bad action name: a.b');
     assert.equal(await failure("app.actions.add('find', ['<Nonsense>f'], () => {})"), 'Bad accelerator: <Nonsense>f');
     assert.equal(await failure("app.actions.activate('win.missing')"), 'No such action: win.missing');
+});
+
+// A state that records what is saved, having loaded `saved`.
+function fakeState(saved = {}) {
+    return { saved: [], load: () => saved, save(state) { this.saved.push(state); } };
+}
+
+test('a window opens at its saved size', async () => {
+    const { win } = await openWindow(undefined, {}, BRIDGE, fakeState({ width: 500, height: 350 }));
+    assert.deepEqual(win.get_default_size(), [500, 350]);
+    await waitFor(() => win.get_width() === 500 && win.get_height() === 350, 'the saved size');
+});
+
+test('a window saved maximized opens maximized', async () => {
+    const { win } = await openWindow(undefined, {}, BRIDGE, fakeState({ maximized: true }));
+    await waitFor(() => win.maximized, 'the window to maximize');
+});
+
+test('a window with no saved state opens at the size it is given', async () => {
+    const { win } = await openWindow(undefined, {}, BRIDGE, fakeState());
+    assert.deepEqual(win.get_default_size(), [400, 300]);
+    assert.ok(!win.maximized);
+});
+
+test('closing a window saves its size', async () => {
+    const state = fakeState();
+    const { win } = await openWindow(undefined, {}, BRIDGE, state);
+    win.close();
+    await waitFor(() => closed(win), 'the window to close');
+    assert.deepEqual(state.saved, [{ width: 400, height: 300, maximized: false }]);
+});
+
+test('closing a maximized window saves its unmaximized size', async () => {
+    const state = fakeState({ width: 450, height: 320 });
+    const { win } = await openWindow(undefined, {}, BRIDGE, state);
+    win.maximize();
+    await waitFor(() => win.maximized && win.get_width() > 450, 'the window to maximize');
+    win.close();
+    await waitFor(() => closed(win), 'the window to close');
+    assert.deepEqual(state.saved, [{ width: 450, height: 320, maximized: true }]);
+});
+
+test('app.quit closes the windows, so they save their state', async () => {
+    installed();
+    const state = fakeState();
+    const { win } = await openWindow(undefined, {}, BRIDGE, state);
+    app.activate_action('quit', null);
+    await waitFor(() => closed(win), 'the window to close');
+    assert.equal(state.saved.length, 1);
 });
 
 test('a window with a title keeps it', async () => {

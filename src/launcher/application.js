@@ -11,6 +11,7 @@ import { iconApi } from './icons.js';
 import { readMetainfo } from './metainfo.js';
 import { gtkStrings, readCatalogue, stringApi, stringsScript } from './strings.js';
 import { AppWindow } from './window.js';
+import { WindowState } from './window-state.js';
 
 function readText(file) {
     const [, bytes] = file.load_contents(null);
@@ -67,7 +68,8 @@ export function run(id, title, width = 1000, height = 680, frontend = 'frontend'
             frontendDir.get_child('index.html').get_uri(),
             { icon: iconApi(), string: stringApi(), ...api },
             new Desktop(Adw.StyleManager.get_default(), Gtk.Settings.get_default()),
-            bridge);
+            bridge,
+            WindowState.forApp(app.application_id));
 
         main.win.connect('destroy', () => { main = null; });
 

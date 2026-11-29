@@ -91,6 +91,16 @@ app.actions.activate('app.quit');     // any action, by its full name
 Both return a promise that rejects for a bad name or accelerator, or an
 action there is none of. Adding an action again replaces it.
 
+## Window state
+
+The window opens at the size it had when it was last closed, maximized if
+it was. The launcher keeps its unmaximized size and whether it is maximized
+in `$XDG_STATE_HOME/<id>/window-state.ini` (`~/.local/state`, or in a
+Flatpak the app's own `~/.var/app/<id>/.local/state`), so an app needs no
+GSettings schema for it. The `width` and `height` given to `run()` are the
+size of its first run. Quitting closes each window, as closing it does, so
+quitting saves the state too.
+
 ## About dialog
 
 `app.about` shows libadwaita's about dialog over the window. The page shows

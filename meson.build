@@ -88,6 +88,7 @@ unit_suites = [
   'launcher/window-controller', 'launcher/popup-session', 'launcher/popups',
   'launcher/bridge', 'launcher/messaging', 'launcher/webview',
   'launcher/icons', 'launcher/strings', 'launcher/metainfo',
+  'launcher/window-state',
 ]
 foreach name : unit_suites
   test(name, gjs,

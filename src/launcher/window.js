@@ -16,7 +16,11 @@ export class AppWindow {
 
     view;
 
-    constructor(app, title, width, height, uri, api, desktop, bridge) {
+    // `state` keeps the window's size and maximized state between runs (see
+    // WindowState); without it the window opens at width × height.
+    constructor(app, title, width, height, uri, api, desktop, bridge, state = null) {
+        const saved = state?.load() ?? {};
+
         const contentManager = makeContentManager(bridge);
         const view = new WebKit.WebView({ user_content_manager: contentManager, settings: makeSettings() });
         makeTransparent(view);
@@ -25,8 +29,9 @@ export class AppWindow {
         const win = new Adw.ApplicationWindow({
             application: app,
             title: title ?? '',
-            default_width: width,
-            default_height: height,
+            default_width: saved.width ?? width,
+            default_height: saved.height ?? height,
+            maximized: !!saved.maximized,
             content: view,
         });
         this.win = win;
@@ -98,7 +103,13 @@ export class AppWindow {
             win.get_surface().connect('notify::state', () => controller.stateChanged());
         });
         win.connect('notify::is-active', () => controller.activeChanged());
-        win.connect('close-request', () => { popups.closeAll(); return false; });
+        win.connect('close-request', () => {
+            popups.closeAll();
+            // GTK keeps the unmaximized size as the default size.
+            const [savedWidth, savedHeight] = win.get_default_size();
+            state?.save({ width: savedWidth, height: savedHeight, maximized: win.maximized });
+            return false;
+        });
 
         // Without a title of its own the window takes the page's <title>,
         // and follows it when the page changes document.title.
