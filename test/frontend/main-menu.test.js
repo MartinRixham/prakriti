@@ -3,7 +3,18 @@ import { MainMenu } from '../../src/frontend/main-menu.js';
 
 suite('frontend/main-menu');
 
+test('About App in the main menu shows the about dialog', async () => {
+
+    app.actions.activated = [];
+
+    new MainMenu().activate([0, 2]);
+
+    assert.deepEqual(app.actions.activated, ['app.about']);
+});
+
 test('Quit in the main menu quits the app', async () => {
+
+    app.actions.activated = [];
 
     const menu = new MainMenu();
 

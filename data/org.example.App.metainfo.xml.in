@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>org.example.App</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>LGPL-2.1-or-later</project_license>
+
+  <name>App</name>
+  <summary>Show off GNOME style widgets drawn in HTML</summary>
+  <description>
+    <p>
+      A demo of Prakriti, a WebKit container for GNOME style apps. Its page
+      is drawn in HTML, with GTK and libadwaita widgets that follow the
+      desktop's light or dark style, accent colour and window buttons.
+    </p>
+  </description>
+
+  <developer id="io.github.martinrixham">
+    <name translate="no">Martin Rixham</name>
+  </developer>
+
+  <launchable type="desktop-id">org.example.App.desktop</launchable>
+
+  <url type="homepage">https://github.com/MartinRixham/prakriti</url>
+  <url type="bugtracker">https://github.com/MartinRixham/prakriti/issues</url>
+  <url type="vcs-browser">https://github.com/MartinRixham/prakriti</url>
+
+  <content_rating type="oars-1.1"/>
+
+  <requires>
+    <display_length compare="ge">360</display_length>
+  </requires>
+  <supports>
+    <control>keyboard</control>
+    <control>pointing</control>
+  </supports>
+
+  <releases>
+    <release version="0.1.0" date="2026-11-29" type="development">
+      <description>
+        <p>The first release.</p>
+      </description>
+    </release>
+  </releases>
+</component>

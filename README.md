@@ -91,6 +91,31 @@ app.actions.activate('app.quit');     // any action, by its full name
 Both return a promise that rejects for a bad name or accelerator, or an
 action there is none of. Adding an action again replaces it.
 
+## About dialog
+
+`app.about` shows libadwaita's about dialog over the window. The page shows
+it with `app.actions.activate('app.about')`, as the demo's About item does.
+
+The dialog shows the app's icon, and what its AppStream metainfo says: name,
+summary, developer, version and release notes from the newest `<release>`,
+homepage, bug tracker and help links, and license. At startup the launcher
+reads `<prefix>/share/metainfo/<id>.metainfo.xml`, beside the program in
+`<prefix>/share/<name>`, in the desktop's language; run from the source
+tree, it reads `data/<id>.metainfo.xml.in` instead, untranslated. The demo's
+is `data/org.example.App.metainfo.xml.in`; Meson translates and installs it,
+validates it with `appstreamcli` when that is installed, and refuses to
+configure if it has no release for the project's version.
+
+Translators credit themselves by translating the msgid `translator-credits`
+in the app's catalogue, as in other GNOME apps. The last argument to `run()`
+sets any of the dialog's properties besides, over what the metainfo says:
+
+```js
+run('org.example.App', undefined, undefined, undefined, undefined, undefined, undefined, {
+    developers: ['Ada Lovelace https://example.org/ada'],
+});
+```
+
 ## Running the tests
 
 The unit tests are plain GJS, with no dependencies beyond `gjs` itself.

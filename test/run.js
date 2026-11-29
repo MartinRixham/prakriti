@@ -26,6 +26,7 @@ import './launcher/messaging.test.js';
 import './launcher/webview.test.js';
 import './launcher/icons.test.js';
 import './launcher/strings.test.js';
+import './launcher/metainfo.test.js';
 
 import { run } from './harness.js';
 

@@ -1,4 +1,5 @@
 data/org.example.App.desktop.in
+data/org.example.App.metainfo.xml.in
 src/frontend/app.js
 src/frontend/app-header.js
 src/frontend/gallery.js

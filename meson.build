@@ -4,6 +4,7 @@ project('prakriti',
 )
 
 gjs = find_program('gjs')
+fs = import('fs')
 
 libdir = get_option('datadir') / meson.project_name()
 install_subdir('src/launcher', install_dir: libdir)
@@ -42,12 +43,33 @@ i18n.merge_file(
   install_dir: get_option('datadir') / 'applications',
 )
 
+# The about dialog's version is the metainfo's newest release, so it
+# must be the project's.
+metainfo_in = 'data' / app_id + '.metainfo.xml.in'
+if not fs.read(metainfo_in).contains('<release version="' + meson.project_version() + '"')
+  error(metainfo_in + ' has no release for version ' + meson.project_version())
+endif
+
+metainfo = i18n.merge_file(
+  input: metainfo_in,
+  output: app_id + '.metainfo.xml',
+  type: 'xml',
+  po_dir: 'po',
+  install: true,
+  install_dir: get_option('datadir') / 'metainfo',
+)
+
+appstreamcli = find_program('appstreamcli', required: false)
+if appstreamcli.found()
+  test('metainfo', appstreamcli, args: ['validate', '--no-net', '--explain', metainfo])
+endif
+
 endif
 
 test_stage = custom_target('test-stage',
   output: 'test-stage.stamp',
   command: ['sh', '-c',
-    'rm -rf "$1" && mkdir -p "$1" && cp -R "$2/src" "$2/test" "$1" && touch "$3"',
+    'rm -rf "$1" && mkdir -p "$1" && cp -R "$2/src" "$2/test" "$2/data" "$1" && touch "$3"',
     'sh', meson.current_build_dir() / 'test-stage',
     meson.current_source_dir(), '@OUTPUT@'],
   build_by_default: true,
@@ -65,7 +87,7 @@ unit_suites = [
   'launcher/paths', 'launcher/colour', 'launcher/desktop',
   'launcher/window-controller', 'launcher/popup-session', 'launcher/popups',
   'launcher/bridge', 'launcher/messaging', 'launcher/webview',
-  'launcher/icons', 'launcher/strings',
+  'launcher/icons', 'launcher/strings', 'launcher/metainfo',
 ]
 foreach name : unit_suites
   test(name, gjs,

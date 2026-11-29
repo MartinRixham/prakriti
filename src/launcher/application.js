@@ -8,6 +8,7 @@ import System from 'system';
 import { installAppActions } from './actions.js';
 import { Desktop } from './desktop.js';
 import { iconApi } from './icons.js';
+import { readMetainfo } from './metainfo.js';
 import { gtkStrings, readCatalogue, stringApi, stringsScript } from './strings.js';
 import { AppWindow } from './window.js';
 
@@ -16,7 +17,10 @@ function readText(file) {
     return new TextDecoder().decode(bytes);
 }
 
-export function run(id, title, width = 1000, height = 680, frontend = 'frontend', api = {}, locale = '../locale') {
+// The about dialog that app.about shows takes what it can from the app's
+// AppStream metainfo (see readMetainfo). `about` sets any of its properties
+// as well, such as { developers: ['Ada Lovelace'] }.
+export function run(id, title, width = 1000, height = 680, frontend = 'frontend', api = {}, locale = '../locale', about = {}) {
     const programDir = Gio.File.new_for_path(System.programPath).get_parent();
     const frontendDir = programDir.resolve_relative_path(frontend);
     const localeDir = programDir.resolve_relative_path(locale).get_path();
@@ -41,7 +45,16 @@ export function run(id, title, width = 1000, height = 680, frontend = 'frontend'
 
     app.connect('startup', () => {
         Gtk.Window.set_default_icon_name(id);
-        installAppActions(app);
+
+        let metainfo = null;
+        try {
+            metainfo = readMetainfo(app.application_id, programDir);
+        }
+        catch (e) {
+            logError(e, 'Reading the metainfo');
+        }
+
+        installAppActions(app, about, metainfo);
     });
 
     app.connect('activate', () => {

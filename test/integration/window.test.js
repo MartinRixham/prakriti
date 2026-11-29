@@ -50,7 +50,8 @@ let actionsInstalled = false;
 
 function installed() {
     if (!actionsInstalled) {
-        installAppActions(app);
+        installAppActions(app, { version: '1.2.3' },
+            { name: 'Test', summary: 'For testing', version: '1.0', urls: { homepage: 'https://example.org' } });
         actionsInstalled = true;
     }
 }
@@ -167,6 +168,20 @@ test('the app has a quit action on ctrl+q', () => {
     installed();
     assert.deepEqual(app.get_accels_for_action('app.quit'), ['<Control>q']);
     assert.ok(app.lookup_action('quit'));
+});
+
+test('app.about shows the about dialog over the window, from the metainfo and about', async () => {
+    installed();
+    const { win, view } = await openWindow();
+    await settle(view, 'app.actions.activate("app.about")');
+    const dialog = await waitFor(() => win.get_visible_dialog(), 'the about dialog');
+    assert.ok(dialog instanceof Adw.AboutDialog);
+    assert.equal(dialog.application_icon, 'org.example.PrakritiTest');
+    assert.equal(dialog.application_name, 'Test');
+    assert.equal(dialog.comments, 'For testing');
+    assert.equal(dialog.website, 'https://example.org');
+    assert.equal(dialog.version, '1.2.3');
+    dialog.close();
 });
 
 test('the page adds an action that its shortcut runs', async () => {
