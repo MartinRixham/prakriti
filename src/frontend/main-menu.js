@@ -12,7 +12,6 @@ export function MainMenu() {
         [
             {
                 label: _("Quit"), action: () => {
-                    debugger;
                     app.win.close();
                 }
             },

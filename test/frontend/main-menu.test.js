@@ -5,7 +5,6 @@ suite('frontend/main-menu');
 
 test('Close app from main menu', async () => {
 
-    debugger;
     const menu = new MainMenu();
 
     menu.activate([1, 0])

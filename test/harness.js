@@ -126,6 +126,12 @@ function withTimeout(promise, name) {
 export async function run(filter = '') {
     const chosen = tests.filter((t) => `${t.suite}: ${t.name}`.includes(filter));
     print('TAP version 13');
+    // A filter that matches nothing is a typo or a renamed suite, not a pass.
+    if (chosen.length === 0) {
+        print('1..0');
+        print(`Bail out! no tests match ${JSON.stringify(filter)}`);
+        System.exit(1);
+    }
     print(`1..${chosen.length}`);
     let failed = 0;
     let lastSuite = null;

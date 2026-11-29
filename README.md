@@ -27,6 +27,11 @@ meson test -C build
 
 The output is TAP; `meson test -C build -v` shows it.
 
+Meson runs each suite as a test of its own, so `meson test` and Builder
+list them separately. A new test file must be imported in `test/run.js`
+(or `test/integration/run.js`) and its suite added to the list in
+`meson.build`.
+
 ### Integration tests
 
 `test/integration` tests the launcher's window and popups with a real

@@ -1,3 +1,4 @@
+// Each file's suite must also be listed in unit_suites in meson.build.
 import './frontend/lib/window.test.js';
 import './frontend/lib/close.test.js';
 import './frontend/lib/minimize.test.js';

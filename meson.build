@@ -54,24 +54,40 @@ test_stage = custom_target('test-stage',
   build_always_stale: true,
 )
 
-test('unit', gjs,
-  args: ['-m', meson.current_build_dir() / 'test-stage/test/run.js'],
-  depends: test_stage,
-  protocol: 'tap',
-  workdir: meson.current_build_dir(),
-)
+# One test per suite, so that meson (and GNOME Builder) list them apart.
+# Each runs test/run.js with its suite name as the filter; the trailing
+# ': ' keeps 'launcher/popup' from matching 'launcher/popup-session'.
+unit_suites = [
+  'frontend/window', 'frontend/close', 'frontend/minimize', 'frontend/maximize',
+  'frontend/app-header', 'frontend/main-menu',
+  'launcher/paths', 'launcher/colour', 'launcher/desktop',
+  'launcher/window-controller', 'launcher/popup-session', 'launcher/popups',
+  'launcher/bridge', 'launcher/messaging', 'launcher/webview',
+  'launcher/icons', 'launcher/strings',
+]
+foreach name : unit_suites
+  test(name, gjs,
+    args: ['-m', meson.current_build_dir() / 'test-stage/test/run.js', name + ': '],
+    depends: test_stage,
+    protocol: 'tap',
+    suite: 'unit',
+    workdir: meson.current_build_dir(),
+  )
+endforeach
 
 # GTK and WebKit for real, in a headless mutter. By default they are
 # skipped without one; -Dintegration_tests=enabled makes that an error.
 mutter = find_program('mutter', required: get_option('integration_tests'))
 dbus_run_session = find_program('dbus-run-session', required: get_option('integration_tests'))
 if mutter.found() and dbus_run_session.found()
-  test('integration', find_program('sh'),
-    args: [files('test/integration/run.sh'),
-      gjs, '-m', meson.current_build_dir() / 'test-stage/test/integration/run.js'],
-    depends: test_stage,
-    protocol: 'tap',
-    suite: 'integration',
-    workdir: meson.current_build_dir(),
-  )
+  foreach name : ['integration/window', 'integration/popup']
+    test(name, find_program('sh'),
+      args: [files('test/integration/run.sh'),
+        gjs, '-m', meson.current_build_dir() / 'test-stage/test/integration/run.js', name + ': '],
+      depends: test_stage,
+      protocol: 'tap',
+      suite: 'integration',
+      workdir: meson.current_build_dir(),
+    )
+  endforeach
 endif
