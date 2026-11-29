@@ -30,6 +30,7 @@ export class Application {
                 root.style.removeProperty('--accent-bg');
             }
 
+            root.classList.toggle('high-contrast', this.window.highContrast);
             root.classList.toggle('backdrop', !this.window.focused);
             root.classList.toggle('maximized', this.window.maximized);
             root.classList.toggle('fullscreen', this.window.fullscreen);
@@ -65,8 +66,9 @@ export class Application {
 
     #watchDesktopStyle() {
         window.addEventListener('appdesktopstyle', () => {
-            const { buttonLayout, accent } = window.__appDesktopStyle ?? {};
+            const { buttonLayout, accent, highContrast } = window.__appDesktopStyle ?? {};
             this.window.accent = accent ?? '';
+            this.window.highContrast = !!highContrast;
             this.window.setButtonLayout(buttonLayout ?? this.#defaultControlConfig);
         });
 

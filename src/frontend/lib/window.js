@@ -6,6 +6,8 @@ export class Window {
 
     accent = "";
 
+    highContrast = false;
+
     focused = true;
 
     maximized = false;

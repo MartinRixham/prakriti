@@ -127,3 +127,34 @@ test('rows pushed onto a list box appear on the page', async () => {
     await run(view, `__w.list.rows.pop()`);
     assert.equal(await evaluate(view, `document.querySelectorAll('.boxed-list .action-row').length`), 2);
 });
+
+test('high contrast outlines entries and cards, and strengthens dimmed text', async () => {
+    const view = await page();
+    const styles = () => evaluate(view, `(() => {
+        const entry = getComputedStyle(document.querySelector('input.entry[type=text]'));
+        const card = getComputedStyle(document.querySelector('.boxed-list.card'));
+        const root = getComputedStyle(document.documentElement);
+        return {
+            entry: entry.boxShadow,
+            card: card.boxShadow,
+            dim: root.getPropertyValue('--dim-opacity').trim(),
+            focus: root.getPropertyValue('--focus-ring').trim(),
+        };
+    })()`);
+
+    const normal = await styles();
+    assert.equal(normal.entry, 'none');
+    assert.equal(normal.dim, '55%');
+
+    try {
+        await run(view, `document.documentElement.classList.add('high-contrast')`);
+        const high = await styles();
+        assert.ok(high.entry.includes('inset'), `entry box-shadow: ${high.entry}`);
+        assert.ok(high.card !== normal.card, `card box-shadow: ${high.card}`);
+        assert.equal(high.dim, '90%');
+        assert.ok(high.focus.includes('80%'), `focus ring: ${high.focus}`);
+    }
+    finally {
+        await run(view, `document.documentElement.classList.remove('high-contrast')`);
+    }
+});

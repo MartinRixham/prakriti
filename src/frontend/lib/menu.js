@@ -14,12 +14,14 @@ export class Menu {
         const root = document.documentElement;
         const dark = root.dataset.theme === 'dark';
         const accent = root.style.getPropertyValue('--accent-bg').trim();
+        const highContrast = root.classList.contains('high-contrast');
 
         return {
             sections: this.#sections.map((section) =>
                 section.map((item) => item.label)),
             dark,
             accent,
+            highContrast,
         };
     }
 

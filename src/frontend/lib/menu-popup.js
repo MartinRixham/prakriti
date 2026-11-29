@@ -6,6 +6,7 @@ const theme = data.dark ? 'dark' : 'light';
 root.style.colorScheme = theme;
 root.dataset.theme = theme;
 if (data.accent) root.style.setProperty('--accent-bg', data.accent);
+root.classList.toggle('high-contrast', !!data.highContrast);
 
 const popover = document.querySelector('.popover');
 const contents = document.querySelector('.popover-contents');

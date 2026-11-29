@@ -6,8 +6,8 @@ function emitScript(name, detail) {
     return `window.__appEmit?.(${JSON.stringify(name)},${JSON.stringify(detail ?? null)})`;
 }
 
-function desktopStyleScript(buttonLayout, accent) {
-    const style = { buttonLayout: buttonLayout || null, accent: accent || null };
+function desktopStyleScript(buttonLayout, accent, highContrast) {
+    const style = { buttonLayout: buttonLayout || null, accent: accent || null, highContrast: !!highContrast };
     return `window.__appDesktopStyle=${JSON.stringify(style)};window.dispatchEvent(new Event('appdesktopstyle'))`;
 }
 
@@ -131,6 +131,6 @@ export class WindowController {
 
     #sendDesktopStyle() {
         if (!this.#wantsDesktopStyle) return;
-        this.#host.runScript(desktopStyleScript(this.#desktop.buttonLayout(), this.#desktop.accent()));
+        this.#host.runScript(desktopStyleScript(this.#desktop.buttonLayout(), this.#desktop.accent(), this.#desktop.highContrast()));
     }
 }

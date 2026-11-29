@@ -47,13 +47,14 @@ function fakeHost(initial = {}) {
     return Object.assign(host, initial);
 }
 
-function fakeDesktop(dark = false, accent = '#3584e4', buttonLayout = 'appmenu:close') {
+function fakeDesktop(dark = false, accent = '#3584e4', buttonLayout = 'appmenu:close', highContrast = false) {
     const desktop = {
-        values: { dark, accent, buttonLayout },
+        values: { dark, accent, buttonLayout, highContrast },
         listeners: [],
         dark() { return desktop.values.dark; },
         accent() { return desktop.values.accent; },
         buttonLayout() { return desktop.values.buttonLayout; },
+        highContrast() { return desktop.values.highContrast; },
         onChange(fn) { desktop.listeners.push(fn); },
         change(values) {
             Object.assign(desktop.values, values);
@@ -318,7 +319,7 @@ test('activeChanged ignores a focus blip, as when a popover opens', () => {
 test('desktopStyleRequested sends the style to the page', () => {
     const { controller, host } = setup();
     controller.desktopStyleRequested();
-    assert.deepEqual(host.page.get('__appDesktopStyle'), { buttonLayout: 'appmenu:close', accent: '#3584e4' });
+    assert.deepEqual(host.page.get('__appDesktopStyle'), { buttonLayout: 'appmenu:close', accent: '#3584e4', highContrast: false });
     assert.deepEqual(host.page.events().map((e) => e.type), ['appdesktopstyle']);
 });
 
@@ -339,9 +340,18 @@ test('a desktop change resends the style once the page has asked', () => {
     const { controller, host, desktop } = setup();
     controller.desktopStyleRequested();
     desktop.change({ accent: '', buttonLayout: 'close:' });
-    assert.deepEqual(host.page.get('__appDesktopStyle'), { buttonLayout: 'close:', accent: null });
+    assert.deepEqual(host.page.get('__appDesktopStyle'), { buttonLayout: 'close:', accent: null, highContrast: false });
     assert.deepEqual(host.page.events().map((e) => e.type), ['appdesktopstyle', 'appdesktopstyle']);
     assert.deepEqual(host.emitted(), [{ name: 'theme', detail: { dark: false } }]);
+});
+
+test('turning high contrast on or off resends the style', () => {
+    const { controller, host, desktop } = setup();
+    controller.desktopStyleRequested();
+    desktop.change({ highContrast: true });
+    assert.equal(host.page.get('__appDesktopStyle').highContrast, true);
+    desktop.change({ highContrast: false });
+    assert.equal(host.page.get('__appDesktopStyle').highContrast, false);
 });
 
 test('the desktop style comes as a plain Event', () => {
@@ -354,7 +364,7 @@ test('the desktop style comes as a plain Event', () => {
 test('the desktop style gives null for what is unknown', () => {
     const { controller, host } = setup(undefined, fakeDesktop(false, '', ''));
     controller.desktopStyleRequested();
-    assert.deepEqual(host.page.get('__appDesktopStyle'), { buttonLayout: null, accent: null });
+    assert.deepEqual(host.page.get('__appDesktopStyle'), { buttonLayout: null, accent: null, highContrast: false });
 });
 
 test('the page hears nothing, and nothing breaks, before it has the bridge', () => {

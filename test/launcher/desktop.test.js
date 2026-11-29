@@ -4,9 +4,10 @@ import { fakeGObject } from './fakes.js';
 
 suite('launcher/desktop');
 
-function fakeStyle(dark = false, accents = true) {
+function fakeStyle(dark = false, accents = true, highContrast = false) {
     return fakeGObject({
         dark,
+        high_contrast: highContrast,
         system_supports_accent_colors: accents,
         get_accent_color_rgba: () => ({ red: 0x35 / 255, green: 0x84 / 255, blue: 0xe4 / 255, alpha: 1 })
     });
@@ -36,6 +37,14 @@ test('accent is empty where the system has no accent colours', () => {
     assert.equal(desktop.accent(), '');
 });
 
+test('highContrast follows the style manager, as a boolean', () => {
+    const style = fakeStyle(false, true, true);
+    const desktop = new Desktop(style, fakeSettings());
+    assert.equal(desktop.highContrast(), true);
+    style.high_contrast = undefined;
+    assert.equal(desktop.highContrast(), false);
+});
+
 test('buttonLayout follows GTK\'s decoration layout', () => {
     const settings = fakeSettings('close,minimize:');
     const desktop = new Desktop(fakeStyle(), settings);
@@ -53,7 +62,7 @@ test('onChange watches everything the style is made of', () => {
     const settings = fakeSettings();
     new Desktop(style, settings).onChange(() => { });
     assert.deepEqual(style.connected().sort(),
-        ['notify::accent-color', 'notify::dark', 'notify::system-supports-accent-colors']);
+        ['notify::accent-color', 'notify::dark', 'notify::high-contrast', 'notify::system-supports-accent-colors']);
     assert.deepEqual(settings.connected(), ['notify::gtk-decoration-layout']);
 });
 

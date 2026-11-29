@@ -26,6 +26,7 @@
     --fg:       var(--window-fg);
     --fg-muted: color-mix(in srgb, var(--window-fg) var(--dim-opacity), transparent);
     --border:   color-mix(in srgb, currentColor var(--border-opacity), transparent);
+    --focus-ring: color-mix(in srgb, var(--accent) 50%, transparent);
     --danger:   oklab(from var(--destructive-bg) light-dark(min(l, 0.5), max(l, 0.85)) a b);
     --success:  oklab(from var(--success-bg) light-dark(min(l, 0.5), max(l, 0.85)) a b);
 
@@ -207,7 +208,7 @@ input:disabled, select:disabled, textarea:disabled { pointer-events: none; }
 
 /* Keyboard focus ring, as GTK draws it */
 :is(button, input, textarea, select, a):focus-visible {
-    outline: 2px solid color-mix(in srgb, var(--accent) 50%, transparent);
+    outline: 2px solid var(--focus-ring);
     outline-offset: -2px;
 }
 button:focus-visible { outline-offset: 2px; }
@@ -239,7 +240,7 @@ input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color:
     border-radius: 9px;
     background: color-mix(in srgb, currentColor 10%, transparent);
 }
-.spin-button:focus-within { outline: 2px solid color-mix(in srgb, var(--accent) 50%, transparent); outline-offset: -2px; }
+.spin-button:focus-within { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
 .spin-button > .entry {
     width: 6ch;
     flex: 1;
@@ -269,7 +270,7 @@ input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color:
     margin: 0;
     border-radius: 6px;
     background: transparent;
-    box-shadow: inset 0 0 0 2px color-mix(in srgb, currentColor 15%, transparent);
+    box-shadow: inset 0 0 0 2px var(--border);
     transition: background-color 200ms var(--ease), box-shadow 200ms var(--ease);
 }
 .check-button:hover > input { box-shadow: inset 0 0 0 2px color-mix(in srgb, currentColor 20%, transparent); }
@@ -338,7 +339,7 @@ input.scale::-webkit-slider-thumb {
 input.scale:hover::-webkit-slider-thumb { background: light-dark(#f5f5f5, #e0e0e0); }
 input.scale:focus-visible { outline: none; }
 input.scale:focus-visible::-webkit-slider-thumb {
-    outline: 2px solid color-mix(in srgb, var(--accent) 50%, transparent);
+    outline: 2px solid var(--focus-ring);
     outline-offset: 0;
 }
 
@@ -500,3 +501,67 @@ button.flat.checked:active { background: color-mix(in srgb, currentColor 16%, tr
 .popover .model-button:focus-visible { background: color-mix(in srgb, currentColor 7%, transparent); }
 .popover .model-button:active { background: color-mix(in srgb, currentColor 16%, transparent); }
 .popover .model-button:focus-visible { outline-offset: -2px; }
+
+/* ---- High contrast ------------------------------------------------------
+ * libadwaita's prefers-contrast: more, for the desktop's High Contrast
+ * setting, which the launcher passes on as :root.high-contrast. The colours
+ * stay as they are: borders, dimmed text and focus rings get stronger, and
+ * entries, cards, troughs and the header bar get an outline.
+ */
+
+:root.high-contrast {
+    --border-opacity: 50%;
+    --dim-opacity: 90%;
+    --disabled-opacity: 40%;
+    --focus-ring: color-mix(in srgb, var(--accent) 80%, transparent);
+}
+
+:root.high-contrast .headerbar { box-shadow: inset 0 -1px var(--border); }
+:root.high-contrast .headerbar .wc button > svg { box-shadow: inset 0 0 0 1px var(--border); }
+
+:root.high-contrast :is(input:not([type="checkbox"], [type="radio"], [type="range"]), textarea),
+:root.high-contrast .spin-button { box-shadow: inset 0 0 0 1px var(--border); }
+:root.high-contrast .spin-button > .entry { box-shadow: none; }
+
+:root.high-contrast .check-button:hover > input:not(:checked) {
+    box-shadow: inset 0 0 0 2px color-mix(in srgb, currentColor 60%, transparent);
+}
+:root.high-contrast .check-button:active > input:not(:checked) {
+    background: color-mix(in srgb, currentColor 60%, transparent);
+}
+
+:root.high-contrast button.switch:not(.checked) { background: color-mix(in srgb, currentColor 30%, transparent); }
+:root.high-contrast button.switch:not(.checked):hover { background: color-mix(in srgb, currentColor 40%, transparent); }
+:root.high-contrast button.switch:not(.checked):active { background: color-mix(in srgb, currentColor 50%, transparent); }
+
+:root.high-contrast input.scale::-webkit-slider-runnable-track {
+    background: linear-gradient(to right, var(--accent-bg) calc(var(--fraction) * 100%),
+        color-mix(in srgb, currentColor 30%, transparent) calc(var(--fraction) * 100%));
+    box-shadow: inset 0 0 0 1px var(--border);
+}
+:root.high-contrast input.scale:is(:hover, :active)::-webkit-slider-runnable-track {
+    background: linear-gradient(to right, var(--accent-bg) calc(var(--fraction) * 100%),
+        color-mix(in srgb, currentColor 40%, transparent) calc(var(--fraction) * 100%));
+}
+:root.high-contrast input.scale::-webkit-slider-thumb {
+    box-shadow: 0 0 0 1px rgb(0 0 6 / 35%), 0 2px 4px rgb(0 0 6 / 20%);
+}
+:root.high-contrast .progress-bar > .trough {
+    background: color-mix(in srgb, currentColor 30%, transparent);
+    box-shadow: inset 0 0 0 1px var(--border);
+}
+
+:root.high-contrast .card {
+    box-shadow: 0 0 0 1px var(--border),
+                0 1px 3px 1px rgb(0 0 6 / 7%),
+                0 2px 6px 2px rgb(0 0 6 / 3%);
+}
+:root.high-contrast .boxed-list > * + * { box-shadow: inset 0 1px var(--border); }
+
+:root.high-contrast .popover .model-button:is(:hover, :focus-visible, :active) {
+    box-shadow: inset 0 0 0 1px var(--border);
+}
+
+:root.high-contrast .content::-webkit-scrollbar-thumb { background-color: color-mix(in srgb, currentColor 40%, transparent); }
+:root.high-contrast .content::-webkit-scrollbar-thumb:hover { background-color: color-mix(in srgb, currentColor 60%, transparent); }
+:root.high-contrast .content::-webkit-scrollbar-thumb:active { background-color: currentColor; }

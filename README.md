@@ -73,6 +73,18 @@ symbolic theme, such as `actions/list-add-symbolic.svg`. A ListBox's `rows`
 are an array bound to the page: `push`, `splice` and the rest add and remove
 rows.
 
+## Desktop style
+
+The page follows the desktop's style as libadwaita apps do: light or dark,
+the accent colour, the window buttons' layout, and High Contrast (in
+Settings, Accessibility). `Application` marks the page's root for it:
+`data-theme="dark"`, `--accent-bg`, and the `high-contrast` class. With
+High Contrast, `lib/style.css` makes borders, dimmed text and focus rings
+stronger and outlines entries, cards, troughs and the header bar, as
+libadwaita does. An app's own CSS can do the same with
+`:root.high-contrast` rules, and should use `var(--border)`,
+`var(--dim-opacity)` and `var(--focus-ring)`, which follow it.
+
 ## Keyboard shortcuts
 
 The launcher gives every app GNOME's own: Ctrl+Q runs `app.quit` and
