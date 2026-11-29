@@ -2,3 +2,6 @@ data/org.example.App.desktop.in
 src/frontend/app.js
 src/frontend/app-header.js
 src/frontend/main-menu.js
+src/frontend/lib/menu-button.js
+src/frontend/lib/spin-button.js
+src/frontend/lib/spinner.js

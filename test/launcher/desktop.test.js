@@ -17,35 +17,35 @@ const fakeSettings = (layout = 'appmenu:close') => fakeGObject({ gtk_decoration_
 test('dark follows the style manager', () => {
     const style = fakeStyle(true);
     const desktop = new Desktop(style, fakeSettings());
-    assert.equal(desktop.dark, true);
+    assert.equal(desktop.dark(), true);
     style.dark = false;
-    assert.equal(desktop.dark, false);
+    assert.equal(desktop.dark(), false);
 });
 
 test('dark is a boolean', () => {
-    assert.equal(new Desktop(fakeStyle(undefined), fakeSettings()).dark, false);
-    assert.equal(new Desktop(fakeStyle(1), fakeSettings()).dark, true);
+    assert.equal(new Desktop(fakeStyle(undefined), fakeSettings()).dark(), false);
+    assert.equal(new Desktop(fakeStyle(1), fakeSettings()).dark(), true);
 });
 
 test('accent is the system accent as hex', () => {
-    assert.equal(new Desktop(fakeStyle(), fakeSettings()).accent, '#3584e4');
+    assert.equal(new Desktop(fakeStyle(), fakeSettings()).accent(), '#3584e4');
 });
 
 test('accent is empty where the system has no accent colours', () => {
     const desktop = new Desktop(fakeStyle(undefined, false), fakeSettings());
-    assert.equal(desktop.accent, '');
+    assert.equal(desktop.accent(), '');
 });
 
 test('buttonLayout follows GTK\'s decoration layout', () => {
     const settings = fakeSettings('close,minimize:');
     const desktop = new Desktop(fakeStyle(), settings);
-    assert.equal(desktop.buttonLayout, 'close,minimize:');
+    assert.equal(desktop.buttonLayout(), 'close,minimize:');
     settings.gtk_decoration_layout = ':close';
-    assert.equal(desktop.buttonLayout, ':close');
+    assert.equal(desktop.buttonLayout(), ':close');
 });
 
 test('buttonLayout is empty when GTK has none', () => {
-    assert.equal(new Desktop(fakeStyle(), fakeSettings(null)).buttonLayout, '');
+    assert.equal(new Desktop(fakeStyle(), fakeSettings(null)).buttonLayout(), '');
 });
 
 test('onChange watches everything the style is made of', () => {
@@ -77,7 +77,7 @@ test('onChange sees the new values', () => {
     const style = fakeStyle();
     const desktop = new Desktop(style, fakeSettings());
     let dark;
-    desktop.onChange((d) => { dark = d.dark; });
+    desktop.onChange((d) => { dark = d.dark(); });
     style.dark = true;
     style.emit('notify::dark');
     assert.equal(dark, true);

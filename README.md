@@ -2,6 +2,54 @@
 
 A WebKit container for GNOME style apps.
 
+## Widgets
+
+`src/frontend/lib` has GTK 4 and libadwaita widgets drawn in HTML, each a
+class that Datum binds to its template in `lib/html`. Their state is public
+fields; setting one (`toggle.active = true`, `label.text = 'Hi'`) updates the
+page, and the `onX` callbacks hear of changes the user makes.
+
+| Widget | GTK / libadwaita |
+| --- | --- |
+| `Label(text, classes, wrap, selectable)` | GtkLabel |
+| `Button(title, icon, onClicked, classes)` | GtkButton |
+| `ToggleButton(title, icon, onToggled, active, classes)` | GtkToggleButton |
+| `CheckButton(label, onToggled, active)` | GtkCheckButton |
+| `Switch(label, onToggled, active)` | GtkSwitch |
+| `Entry(placeholder, onChanged, onActivate, text, password, label)` | GtkEntry |
+| `SpinButton(min, max, step, onChanged, value, digits, label)` | GtkSpinButton |
+| `Scale(min, max, step, onChanged, value, label)` | GtkScale |
+| `ProgressBar(fraction, label)` | GtkProgressBar |
+| `Spinner(spinning, size)` | AdwSpinner |
+| `DropDown(items, onSelected, selected, label)` | GtkDropDown |
+| `Box(orientation, spacing, children, classes, homogeneous, halign, valign)` | GtkBox |
+| `ListBox(rows, classes)`, `ActionRow(title, subtitle, suffixes, activatable, prefixes)` | GtkListBox (boxed list), AdwActionRow |
+
+Every parameter has a default, so trailing ones can be left out. A
+button's `title` is its label, or its tooltip when it has an icon. A
+`label` on a widget that shows no text of its own (a switch, an entry) is
+its accessible name. An ActionRow's `activatable` is a function to call
+when the row is clicked, or a widget to activate, such as its switch.
+
+`Window(headerBar, content)` shows `content` below the header bar. (The
+demo's placeholder page is a `StatusPage`, after AdwStatusPage, in
+`src/frontend/status-page.js`: it is the demo's, not the lib's.)
+
+```js
+const dark = new Switch(_('Dark mode'));
+
+new Window(new AppHeader(), new Box('vertical', 12, [
+    new Label(_('Settings'), ['title-2']),
+    new ListBox([new ActionRow(_('Dark mode'), '', [dark], dark)]),
+], ['margin']));
+```
+
+`classes` takes libadwaita's style classes (`suggested-action`, `flat`,
+`pill`, `title-1`, `dim-label`, ...). Icons are paths in the Adwaita
+symbolic theme, such as `actions/list-add-symbolic.svg`. A Box's `children`
+and a ListBox's `rows` are arrays bound to the page: `push`, `splice` and the
+rest add and remove widgets.
+
 ## Running the tests
 
 The unit tests are plain GJS, with no dependencies beyond `gjs` itself.
@@ -47,7 +95,8 @@ As with the unit tests, a filter can follow `run.js`. `meson test` runs them
 as the `integration` suite when `mutter` and `dbus-run-session` are
 installed, and skips them otherwise. Leave them out with
 `meson test -C build --no-suite integration`, or run only them with
-`--suite integration`.
+`--suite integration`. The `integration/widgets` suite renders the
+frontend lib's widgets in a real web view (`fixtures/widgets.html`).
 
 ## Running the demo app
 

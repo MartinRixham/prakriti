@@ -3,8 +3,16 @@ import './frontend/lib/window.test.js';
 import './frontend/lib/close.test.js';
 import './frontend/lib/minimize.test.js';
 import './frontend/lib/maximize.test.js';
+import './frontend/lib/button.test.js';
+import './frontend/lib/toggles.test.js';
+import './frontend/lib/entry.test.js';
+import './frontend/lib/spin-button.test.js';
+import './frontend/lib/scale.test.js';
+import './frontend/lib/drop-down.test.js';
+import './frontend/lib/containers.test.js';
 
 import './frontend/app-header.test.js';
+import './frontend/status-page.test.js';
 import './frontend/main-menu.test.js';
 
 import './launcher/paths.test.js';
@@ -25,7 +33,7 @@ globalThis.app = {
     win: {
         closed: false,
         close() { this.closed = true; },
-    },
+    }
 };
 
 await run(ARGV[0] ?? '');

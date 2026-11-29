@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: org.example.App\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 13:51+0000\n"
+"POT-Creation-Date: 2026-11-29 11:13+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,31 +17,51 @@ msgstr ""
 "Content-Type: text/plain; charset=CHARSET\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: data/org.example.App.desktop.in:3 src/frontend/app.js:8
-#: src/frontend/app-header.js:10
+#: data/org.example.App.desktop.in:3 src/frontend/app.js:10
+#: src/frontend/app.js:18 src/frontend/app-header.js:11
 msgid "App"
 msgstr ""
 
-#: src/frontend/app-header.js:11
-msgid "New"
+#: src/frontend/app.js:19
+msgid "Nothing here yet. Edit src/frontend/index.html to build your interface."
+msgstr ""
+
+#: src/frontend/app.js:20
+msgid "Get Started"
 msgstr ""
 
 #: src/frontend/app-header.js:12
-msgid "Main Menu"
-msgstr ""
-
-#: src/frontend/main-menu.js:7
-msgid "Preferences"
+msgid "New"
 msgstr ""
 
 #: src/frontend/main-menu.js:8
-msgid "Keyboard Shortcuts"
+msgid "Preferences"
 msgstr ""
 
 #: src/frontend/main-menu.js:9
+msgid "Keyboard Shortcuts"
+msgstr ""
+
+#: src/frontend/main-menu.js:10
 msgid "About App"
 msgstr ""
 
-#: src/frontend/main-menu.js:12
+#: src/frontend/main-menu.js:14
 msgid "Quit"
+msgstr ""
+
+#: src/frontend/lib/menu-button.js:46
+msgid "Main Menu"
+msgstr ""
+
+#: src/frontend/lib/spin-button.js:109
+msgid "Decrement"
+msgstr ""
+
+#: src/frontend/lib/spin-button.js:121
+msgid "Increment"
+msgstr ""
+
+#: src/frontend/lib/spinner.js:25
+msgid "Loading"
 msgstr ""

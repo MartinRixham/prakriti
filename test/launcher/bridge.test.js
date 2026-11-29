@@ -58,8 +58,8 @@ function loadBridge(reply = '(msg) => Promise.resolve(`reply:${msg.method}`)', b
     page.run(BRIDGE);
     return {
         page,
-        get posted() { return page.get('__posted'); },
-        get heard() { return page.get('__heard'); },
+        posted() { return page.get('__posted'); },
+        heard() { return page.get('__heard'); },
         emit: (name, detail) => page.run(`__appEmit(${JSON.stringify(name)}, ${JSON.stringify(detail)})`),
         mousedown: (...args) => page.run(`__mousedown(...${JSON.stringify(args)})`),
         mousemove: (...args) => page.run(`__mousemove(...${JSON.stringify(args)})`),
@@ -72,14 +72,14 @@ function loadBridge(reply = '(msg) => Promise.resolve(`reply:${msg.method}`)', b
 test('app.api.call posts the name and args', () => {
     const bridge = loadBridge();
     const result = bridge.page.settle("app.api.call('icon', 'a.svg', 16)");
-    assert.deepEqual(bridge.posted, [{ method: 'api.call', args: { name: 'icon', args: ['a.svg', 16] } }]);
+    assert.deepEqual(bridge.posted(), [{ method: 'api.call', args: { name: 'icon', args: ['a.svg', 16] } }]);
     assert.deepEqual(result, { value: 'reply:api.call' });
 });
 
 test('app.api.call sends empty args when given none', () => {
     const bridge = loadBridge();
     bridge.page.run("app.api.call('ping')");
-    assert.deepEqual(bridge.posted, [{ method: 'api.call', args: { name: 'ping', args: [] } }]);
+    assert.deepEqual(bridge.posted(), [{ method: 'api.call', args: { name: 'ping', args: [] } }]);
 });
 
 test('app.api.call hands back the launcher\'s rejection', () => {
@@ -97,7 +97,7 @@ test('app.win calls post their methods with null args', () => {
         app.win.startDrag();
         app.theme.get();
     `);
-    const posted = bridge.posted;
+    const posted = bridge.posted();
     assert.deepEqual(posted.map((m) => m.method),
         ['win.close', 'win.minimize', 'win.zoom', 'win.getState', 'win.startDrag', 'theme.get']);
     assert.ok(posted.every((m) => m.args === null));
@@ -106,7 +106,7 @@ test('app.win calls post their methods with null args', () => {
 test('app.win methods work unbound, as the menu passes them', () => {
     const bridge = loadBridge();
     bridge.page.run('const { close } = app.win; close();');
-    assert.deepEqual(bridge.posted, [{ method: 'win.close', args: null }]);
+    assert.deepEqual(bridge.posted(), [{ method: 'win.close', args: null }]);
 });
 
 test('app.win.id is main', () => {
@@ -124,7 +124,7 @@ test('app.win.onState hears window-state', () => {
     const bridge = loadBridge();
     bridge.page.run('app.win.onState((s) => __heard.push(s));');
     bridge.emit('window-state', { maximized: true });
-    assert.deepEqual(bridge.heard, [{ maximized: true }]);
+    assert.deepEqual(bridge.heard(), [{ maximized: true }]);
 });
 
 test('app.theme.on hears the dark setting alone', () => {
@@ -132,7 +132,7 @@ test('app.theme.on hears the dark setting alone', () => {
     bridge.page.run('app.theme.on((dark) => __heard.push(dark));');
     bridge.emit('theme', { dark: true });
     bridge.emit('theme', { dark: false });
-    assert.deepEqual(bridge.heard, [true, false]);
+    assert.deepEqual(bridge.heard(), [true, false]);
 });
 
 test('app.api.on hears any named event', () => {
@@ -140,7 +140,7 @@ test('app.api.on hears any named event', () => {
     bridge.page.run("app.api.on('custom', (d) => __heard.push(d));");
     bridge.emit('custom', 1);
     bridge.emit('other', 2);
-    assert.deepEqual(bridge.heard, [1]);
+    assert.deepEqual(bridge.heard(), [1]);
 });
 
 test('listeners stop when unsubscribed', () => {
@@ -149,7 +149,7 @@ test('listeners stop when unsubscribed', () => {
     bridge.emit('window-state', 1);
     bridge.page.run('__off();');
     bridge.emit('window-state', 2);
-    assert.deepEqual(bridge.heard, [1]);
+    assert.deepEqual(bridge.heard(), [1]);
 });
 
 test('every listener hears the event', () => {
@@ -159,7 +159,7 @@ test('every listener hears the event', () => {
         app.api.on('e', () => __heard.push('b'));
     `);
     bridge.emit('e');
-    assert.deepEqual(bridge.heard, ['a', 'b']);
+    assert.deepEqual(bridge.heard(), ['a', 'b']);
 });
 
 test('a failing listener does not stop the rest', () => {
@@ -169,8 +169,8 @@ test('a failing listener does not stop the rest', () => {
         app.api.on('e', () => __heard.push('ran'));
     `);
     bridge.emit('e');
-    assert.deepEqual(bridge.heard, ['ran']);
-    const errors = bridge.page.errors;
+    assert.deepEqual(bridge.heard(), ['ran']);
+    const errors = bridge.page.errors();
     assert.equal(errors.length, 1);
     assert.match(errors[0][0], /listener broke/);
 });
@@ -188,7 +188,7 @@ test('the page cannot replace __appEmit', () => {
         delete window.__appEmit;
     `);
     bridge.emit('e', 'still');
-    assert.deepEqual(bridge.heard, ['still']);
+    assert.deepEqual(bridge.heard(), ['still']);
     assert.equal(bridge.page.get("Object.keys(window).includes('__appEmit')"), false);
 });
 
@@ -203,17 +203,17 @@ test('a press in a drag region does not move the window by itself', () => {
     const bridge = loadBridge();
     bridge.mousedown(['drag']);
     bridge.mouseup();
-    assert.deepEqual(bridge.posted, []);
+    assert.deepEqual(bridge.posted(), []);
 });
 
 test('dragging past the threshold from a drag region starts a drag', () => {
     const bridge = loadBridge();
     bridge.mousedown(['drag']);
     bridge.mousemove(103, 12);
-    assert.deepEqual(bridge.posted, []);
+    assert.deepEqual(bridge.posted(), []);
     bridge.mousemove(110, 10);
     bridge.mousemove(130, 10);
-    assert.deepEqual(bridge.posted, [{ method: 'win.startDrag', args: null }]);
+    assert.deepEqual(bridge.posted(), [{ method: 'win.startDrag', args: null }]);
 });
 
 test('moving after the button is released does not drag', () => {
@@ -221,7 +221,7 @@ test('moving after the button is released does not drag', () => {
     bridge.mousedown(['drag']);
     bridge.mouseup();
     bridge.mousemove(200, 200, false);
-    assert.deepEqual(bridge.posted, []);
+    assert.deepEqual(bridge.posted(), []);
 });
 
 test('moving with the button no longer held does not drag', () => {
@@ -229,7 +229,7 @@ test('moving with the button no longer held does not drag', () => {
     bridge.mousedown(['drag']);
     bridge.mousemove(200, 200, false);
     bridge.mousemove(300, 300);
-    assert.deepEqual(bridge.posted, []);
+    assert.deepEqual(bridge.posted(), []);
 });
 
 test('a double click in a drag region maximizes', () => {
@@ -237,21 +237,21 @@ test('a double click in a drag region maximizes', () => {
     bridge.mousedown(['drag']);
     bridge.mouseup();
     bridge.mousedown(['drag'], 2);
-    assert.deepEqual(bridge.posted, [{ method: 'win.zoom', args: null }]);
+    assert.deepEqual(bridge.posted(), [{ method: 'win.zoom', args: null }]);
 });
 
 test('dragging on the second press of a double click does not move', () => {
     const bridge = loadBridge();
     bridge.mousedown(['drag'], 2);
     bridge.mousemove(200, 200);
-    assert.deepEqual(bridge.posted.map((m) => m.method), ['win.zoom']);
+    assert.deepEqual(bridge.posted().map((m) => m.method), ['win.zoom']);
 });
 
 test('a triple click in a drag region can drag again', () => {
     const bridge = loadBridge();
     bridge.mousedown(['drag'], 3);
     bridge.mousemove(200, 10);
-    assert.deepEqual(bridge.posted.map((m) => m.method), ['win.startDrag']);
+    assert.deepEqual(bridge.posted().map((m) => m.method), ['win.startDrag']);
 });
 
 test('presses outside drag regions are left alone', () => {
@@ -260,7 +260,7 @@ test('presses outside drag regions are left alone', () => {
     bridge.mousedown([], 2);
     bridge.mousedown([]);
     bridge.mousemove(200, 200);
-    assert.deepEqual(bridge.posted, []);
+    assert.deepEqual(bridge.posted(), []);
 });
 
 test('controls inside a drag region are left alone', () => {
@@ -269,7 +269,7 @@ test('controls inside a drag region are left alone', () => {
     bridge.mousedown(['drag', 'control'], 2);
     bridge.mousedown(['drag', 'control']);
     bridge.mousemove(200, 200);
-    assert.deepEqual(bridge.posted, []);
+    assert.deepEqual(bridge.posted(), []);
 });
 
 test('only the primary button drags', () => {
@@ -277,7 +277,7 @@ test('only the primary button drags', () => {
     bridge.mousedown(['drag'], 1, 1);
     bridge.mousedown(['drag'], 1, 2);
     bridge.mousemove(200, 200);
-    assert.deepEqual(bridge.posted, []);
+    assert.deepEqual(bridge.posted(), []);
 });
 
 test('the controls selector covers what a user interacts with', () => {

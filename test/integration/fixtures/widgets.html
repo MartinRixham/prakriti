@@ -1,0 +1,75 @@
+<!doctype html>
+<!-- The frontend lib's widgets, bound by Datum to the lib's real templates
+     and stylesheet: the base is src/frontend, where the lib's paths start. -->
+<base href="../../../src/frontend/">
+<meta charset="utf-8">
+<title>Widgets page</title>
+<link rel="stylesheet" href="lib/style.css">
+<script>
+    // What the launcher's bridge gives the page, as far as the widgets use it.
+    window.__icons = [];
+    window.app = {
+        api: {
+            async call(name, file) {
+                if (name !== 'icon') throw new Error(`No such api: ${name}`);
+                __icons.push(file);
+                return `<svg viewBox="0 0 16 16" data-icon-file="${file}"><rect width="16" height="16"/></svg>`;
+            },
+        },
+    };
+    window.__calls = [];
+</script>
+<script type="module">
+    import { BindingRoot } from './lib/datum/Datum.js';
+    import { Box } from './lib/box.js';
+    import { Label } from './lib/label.js';
+    import { Button } from './lib/button.js';
+    import { ToggleButton } from './lib/toggle-button.js';
+    import { CheckButton } from './lib/check-button.js';
+    import { Switch } from './lib/switch.js';
+    import { Entry } from './lib/entry.js';
+    import { SpinButton } from './lib/spin-button.js';
+    import { Scale } from './lib/scale.js';
+    import { ProgressBar } from './lib/progress-bar.js';
+    import { Spinner } from './lib/spinner.js';
+    import { DropDown } from './lib/drop-down.js';
+    import { ListBox } from './lib/list-box.js';
+    import { ActionRow } from './lib/action-row.js';
+    import { StatusPage } from './status-page.js';
+
+    const call = (name) => (...args) => __calls.push([name, ...args]);
+
+    const w = {
+        label: new Label('A label', ['title-2']),
+        button: new Button('Save', '', call('button'), ['suggested-action']),
+        iconButton: new Button('Add', 'actions/list-add-symbolic.svg', call('iconButton')),
+        toggle: new ToggleButton('Bold', '', call('toggle')),
+        check: new CheckButton('Check me', call('check')),
+        switch: new Switch('Switch', call('switch')),
+        entry: new Entry('Type here', call('entry'), call('entryActivate')),
+        spin: new SpinButton(0, 10, 1, call('spin'), 5),
+        scale: new Scale(0, 100, 1, call('scale'), 30),
+        progress: new ProgressBar(0.4),
+        spinner: new Spinner(),
+        dropDown: new DropDown(['Small', 'Medium', 'Large'], call('dropDown'), 1),
+        rowSwitch: new Switch('Row switch'),
+    };
+
+    w.row = new ActionRow('Wi-Fi', 'Connected', [w.rowSwitch], w.rowSwitch);
+    w.plainRow = new ActionRow('Plain row');
+    w.list = new ListBox([w.row, w.plainRow]);
+    w.box = new Box('vertical', 12, [
+        w.label,
+        new Box('horizontal', 6, [w.button, w.iconButton, w.toggle, w.check, w.switch]),
+        new Box('horizontal', 6, [w.entry, w.spin, w.dropDown, w.spinner]),
+        w.scale, w.progress, w.list,
+    ], ['margin']);
+    w.status = new StatusPage('Status', 'A description', 'mimetypes/text-x-generic-symbolic.svg');
+
+    window.__w = w;
+    new BindingRoot({ gallery: w.box, status: w.status });
+</script>
+<body>
+  <div data-bind="gallery"></div>
+  <div data-bind="status"></div>
+</body>

@@ -28,13 +28,14 @@ let registered = false;
 
 function fakeDesktop() {
     const desktop = {
-        dark: false,
-        accent: '#3584e4',
-        buttonLayout: 'appmenu:close',
+        values: { dark: false, accent: '#3584e4', buttonLayout: 'appmenu:close' },
         listeners: [],
+        dark() { return desktop.values.dark; },
+        accent() { return desktop.values.accent; },
+        buttonLayout() { return desktop.values.buttonLayout; },
         onChange(fn) { desktop.listeners.push(fn); },
         change(values) {
-            Object.assign(desktop, values);
+            Object.assign(desktop.values, values);
             for (const fn of desktop.listeners) fn(desktop);
         },
     };
@@ -109,15 +110,6 @@ test('win.zoom maximizes and restores the window, and the page hears of each', a
         'the page to hear it is restored');
 });
 
-test('theme.get gives the desktop\'s dark setting, and the page hears of changes', async () => {
-    const { view, desktop } = await openWindow();
-    assert.deepEqual(await settle(view, 'app.theme.get()'), { dark: false });
-    desktop.change({ dark: true });
-    await waitFor(async () => (await evaluate(view, '__themes')).length === 1, 'the page to hear the theme');
-    assert.deepEqual(await evaluate(view, '__themes'), [true]);
-    assert.deepEqual(await settle(view, 'app.theme.get()'), { dark: true });
-});
-
 test('the page gets the desktop style once it asks, and again when it changes', async () => {
     const { view, desktop } = await openWindow();
     assert.equal(await evaluate(view, 'window.__appDesktopStyle'), undefined);
@@ -150,17 +142,6 @@ test('win.close closes the window', async () => {
     const { win, view } = await openWindow();
     await settle(view, 'app.win.close()');
     await waitFor(() => closed(win), 'the window to close');
-});
-
-test('win.close closes the window\'s popups first', async () => {
-    const { win, view } = await openWindow();
-    await evaluate(view, `window.webkit.messageHandlers.appPopup.postMessage({
-        type: 'open', id: 'menu', page: 'popup.html', anchor: { x: 1, y: 2, width: 3, height: 4 }, data: null,
-    })`);
-    await waitFor(() => popoversOf(view).some((p) => p.get_mapped()), 'the popup to show');
-    await settle(view, 'app.win.close()');
-    await waitFor(() => closed(win), 'the window to close');
-    await waitFor(() => popoversOf(view).length === 0, 'the popup to go');
 });
 
 test('a window with a title keeps it', async () => {

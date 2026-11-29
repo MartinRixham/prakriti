@@ -14,8 +14,13 @@ export class Window {
 
     headerBar;
 
-    constructor(headerBar) {
+    content;
+
+    // `content` is the widget below the header bar, such as a Box
+    // or a Box; setting it swaps what the window shows.
+    constructor(headerBar, content = null) {
         this.headerBar = headerBar;
+        this.content = content;
     }
 
     async onBind(element) {

@@ -12,11 +12,13 @@ function fakeHost(initial = {}) {
     const host = {
         calls: [],
         timers: [],
-        maximized: false,
-        active: true,
+        isMaximized: false,
+        isActive: true,
         toplevel: { fullscreen: false, maximized: false, minimized: false },
         page,
-        get emitted() { return page.get('__emitted'); },
+        emitted() { return page.get('__emitted'); },
+        maximized() { return host.isMaximized; },
+        active() { return host.isActive; },
         close() { host.calls.push('close'); },
         minimize() { host.calls.push('minimize'); },
         maximize() { host.calls.push('maximize'); },
@@ -36,11 +38,14 @@ function fakeHost(initial = {}) {
 
 function fakeDesktop(dark = false, accent = '#3584e4', buttonLayout = 'appmenu:close') {
     const desktop = {
-        dark, accent, buttonLayout,
+        values: { dark, accent, buttonLayout },
         listeners: [],
+        dark() { return desktop.values.dark; },
+        accent() { return desktop.values.accent; },
+        buttonLayout() { return desktop.values.buttonLayout; },
         onChange(fn) { desktop.listeners.push(fn); },
         change(values) {
-            Object.assign(desktop, values);
+            Object.assign(desktop.values, values);
             for (const fn of desktop.listeners) fn(desktop);
         },
     };
@@ -141,7 +146,7 @@ test('win.zoom maximizes a window that is not maximized', () => {
 });
 
 test('win.zoom restores a maximized window', () => {
-    const { controller, host } = setup(fakeHost({ maximized: true }));
+    const { controller, host } = setup(fakeHost({ isMaximized: true }));
     controller.call('win.zoom');
     assert.deepEqual(host.calls, ['unmaximize']);
 });
@@ -152,7 +157,7 @@ test('win.getState describes the window', () => {
         { win: WIN_ID, fullscreen: false, maximized: false, minimized: false, focused: true });
 
     host.toplevel = { fullscreen: false, maximized: true, minimized: true };
-    host.active = false;
+    host.isActive = false;
     assert.deepEqual(controller.call('win.getState'),
         { win: 'main', fullscreen: false, maximized: true, minimized: true, focused: false });
 });
@@ -168,7 +173,7 @@ test('win.getState: fullscreen is not maximized', () => {
 test('win.getState gives booleans whatever the host gives', () => {
     const { controller, host } = setup();
     host.toplevel = {};
-    host.active = undefined;
+    host.isActive = undefined;
     assert.deepEqual(controller.state(),
         { win: 'main', fullscreen: false, maximized: false, minimized: false, focused: false });
 });
@@ -191,7 +196,7 @@ test('theme.get gives the desktop\'s dark setting', () => {
     const desktop = fakeDesktop(true);
     const { controller } = setup(undefined, desktop);
     assert.deepEqual(controller.call('theme.get'), { dark: true });
-    desktop.dark = false;
+    desktop.values.dark = false;
     assert.deepEqual(controller.call('theme.get'), { dark: false });
 });
 
@@ -207,7 +212,7 @@ test('unknown methods are refused', () => {
 test('stateChanged tells the page the state', () => {
     const { controller, host } = setup();
     controller.stateChanged();
-    assert.deepEqual(host.emitted, [{ name: 'window-state', detail: controller.state() }]);
+    assert.deepEqual(host.emitted(), [{ name: 'window-state', detail: controller.state() }]);
 });
 
 test('stateChanged only tells the page about changes', () => {
@@ -217,42 +222,42 @@ test('stateChanged only tells the page about changes', () => {
     host.toplevel = { maximized: true };
     controller.stateChanged();
     controller.stateChanged();
-    assert.deepEqual(host.emitted.map((e) => e.detail.maximized), [false, true]);
+    assert.deepEqual(host.emitted().map((e) => e.detail.maximized), [false, true]);
 });
 
 test('activeChanged reports gaining the focus at once', () => {
     const { controller, host } = setup();
-    host.active = false;
+    host.isActive = false;
     controller.stateChanged();
-    host.active = true;
+    host.isActive = true;
     controller.activeChanged();
-    assert.deepEqual(host.emitted.map((e) => e.detail.focused), [false, true]);
+    assert.deepEqual(host.emitted().map((e) => e.detail.focused), [false, true]);
     assert.equal(host.timers.length, 0);
 });
 
 test('activeChanged reports losing the focus once it has lasted', () => {
     const { controller, host } = setup();
     controller.stateChanged();
-    host.active = false;
+    host.isActive = false;
     controller.activeChanged();
-    assert.deepEqual(host.emitted.map((e) => e.detail.focused), [true]);
+    assert.deepEqual(host.emitted().map((e) => e.detail.focused), [true]);
     assert.deepEqual(host.timers.map((t) => t.milliseconds), [FOCUS_LOSS_GRACE_MILLISECONDS]);
 
     host.flush();
-    assert.deepEqual(host.emitted.map((e) => e.detail.focused), [true, false]);
+    assert.deepEqual(host.emitted().map((e) => e.detail.focused), [true, false]);
 });
 
 test('activeChanged ignores a focus blip, as when a popover opens', () => {
     const { controller, host } = setup();
     controller.stateChanged();
 
-    host.active = false;
+    host.isActive = false;
     controller.activeChanged();
-    host.active = true;
+    host.isActive = true;
     controller.activeChanged();
     host.flush();
 
-    assert.deepEqual(host.emitted.map((e) => e.detail.focused), [true]);
+    assert.deepEqual(host.emitted().map((e) => e.detail.focused), [true]);
 });
 
 // ---- desktop style ---------------------------------------------------------
@@ -261,20 +266,20 @@ test('desktopStyleRequested sends the style to the page', () => {
     const { controller, host } = setup();
     controller.desktopStyleRequested();
     assert.deepEqual(host.page.get('__appDesktopStyle'), { buttonLayout: 'appmenu:close', accent: '#3584e4' });
-    assert.deepEqual(host.page.events.map((e) => e.type), ['appdesktopstyle']);
+    assert.deepEqual(host.page.events().map((e) => e.type), ['appdesktopstyle']);
 });
 
 test('a desktop change tells the page the theme', () => {
     const { host, desktop } = setup();
     desktop.change({ dark: true });
-    assert.deepEqual(host.emitted, [{ name: 'theme', detail: { dark: true } }]);
+    assert.deepEqual(host.emitted(), [{ name: 'theme', detail: { dark: true } }]);
 });
 
 test('a desktop change sends no style until the page has asked', () => {
     const { host, desktop } = setup();
     desktop.change({ accent: '#ff0000' });
     assert.equal(host.page.get('window.__appDesktopStyle'), undefined);
-    assert.deepEqual(host.page.events, []);
+    assert.deepEqual(host.page.events(), []);
 });
 
 test('a desktop change resends the style once the page has asked', () => {
@@ -282,8 +287,8 @@ test('a desktop change resends the style once the page has asked', () => {
     controller.desktopStyleRequested();
     desktop.change({ accent: '', buttonLayout: 'close:' });
     assert.deepEqual(host.page.get('__appDesktopStyle'), { buttonLayout: 'close:', accent: null });
-    assert.deepEqual(host.page.events.map((e) => e.type), ['appdesktopstyle', 'appdesktopstyle']);
-    assert.deepEqual(host.emitted, [{ name: 'theme', detail: { dark: false } }]);
+    assert.deepEqual(host.page.events().map((e) => e.type), ['appdesktopstyle', 'appdesktopstyle']);
+    assert.deepEqual(host.emitted(), [{ name: 'theme', detail: { dark: false } }]);
 });
 
 test('the desktop style comes as a plain Event', () => {
@@ -306,5 +311,5 @@ test('the page hears nothing, and nothing breaks, before it has the bridge', () 
         controller.stateChanged();
         desktop.change({ dark: true });
     });
-    assert.deepEqual(page.events, []);
+    assert.deepEqual(page.events(), []);
 });

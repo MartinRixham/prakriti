@@ -40,7 +40,7 @@ test('open makes a popover for the page beside the opener', () => {
         anchor: { x: 939, y: 26, width: 34, height: 34 },
         data: { sections: [['Quit']] },
     });
-    assert.deepEqual(popups.open.map((s) => s.id), ['main-menu']);
+    assert.deepEqual(popups.open().map((s) => s.id), ['main-menu']);
 });
 
 test('open gives null data when there is none', () => {
@@ -81,8 +81,8 @@ test('reopening an id closes the old popup first', () => {
     assert.equal(hosts[0].popdowns, 1);
     assert.deepEqual(fired, [{ name: 'apppopup', detail: { id: 'main-menu', type: 'closed' } }]);
     // The old one going leaves the new one in place.
-    assert.equal(popups.open.length, 1);
-    assert.equal(popups.open[0], hosts[1].session);
+    assert.equal(popups.open().length, 1);
+    assert.equal(popups.open()[0], hosts[1].session);
 });
 
 test('an old popup closing late leaves its replacement open', () => {
@@ -96,20 +96,20 @@ test('an old popup closing late leaves its replacement open', () => {
     popups.handle(OPEN);
     old.session.closed();
 
-    assert.equal(popups.open.length, 1);
-    assert.equal(popups.open[0], hosts[1].session);
+    assert.equal(popups.open().length, 1);
+    assert.equal(popups.open()[0], hosts[1].session);
     assert.deepEqual(fired, [{ name: 'apppopup', detail: { id: 'main-menu', type: 'closed' } }]);
 
     // And the replacement still closes by id.
     popups.handle({ type: 'close', id: 'main-menu' });
-    assert.deepEqual(popups.open, []);
+    assert.deepEqual(popups.open(), []);
 });
 
 test('popups with different ids stay open together', () => {
     const { popups } = setupPopups();
     popups.handle(OPEN);
     popups.handle({ ...OPEN, id: 'other' });
-    assert.deepEqual(popups.open.map((s) => s.id), ['main-menu', 'other']);
+    assert.deepEqual(popups.open().map((s) => s.id), ['main-menu', 'other']);
 });
 
 test('the opener hears what its popup chose, then that it has gone', () => {
@@ -121,7 +121,7 @@ test('the opener hears what its popup chose, then that it has gone', () => {
         { name: 'apppopup', detail: { id: 'main-menu', type: 'activate', value: [0, 2] } },
         { name: 'apppopup', detail: { id: 'main-menu', type: 'closed' } },
     ]);
-    assert.deepEqual(popups.open, []);
+    assert.deepEqual(popups.open(), []);
 });
 
 test('the opener hears when GTK closes its popup', () => {
@@ -129,7 +129,7 @@ test('the opener hears when GTK closes its popup', () => {
     popups.handle(OPEN);
     hosts[0].session.closed();
     assert.deepEqual(fired, [{ name: 'apppopup', detail: { id: 'main-menu', type: 'closed' } }]);
-    assert.deepEqual(popups.open, []);
+    assert.deepEqual(popups.open(), []);
 });
 
 test('the opener can close a popup by id', () => {
@@ -138,7 +138,7 @@ test('the opener can close a popup by id', () => {
     hosts[0].session.pageMessage({ type: 'size', width: 10, height: 10 });
     popups.handle({ type: 'close', id: 'main-menu' });
     assert.equal(hosts[0].popdowns, 1);
-    assert.deepEqual(popups.open, []);
+    assert.deepEqual(popups.open(), []);
 });
 
 test('closing an id that is not open does nothing', () => {
@@ -153,7 +153,7 @@ test('closeAll closes every popup', () => {
     popups.handle({ ...OPEN, id: 'other' });
     hosts[0].session.pageMessage({ type: 'size', width: 10, height: 10 });
     popups.closeAll();
-    assert.deepEqual(popups.open, []);
+    assert.deepEqual(popups.open(), []);
     assert.equal(hosts[0].popdowns, 1);
     assert.equal(hosts[1].disposed, 1);
     assert.equal(fired.length, 2);

@@ -19,7 +19,7 @@ test('a popup shows once its page has its size', () => {
     assert.equal(host.shown, null);
     session.pageMessage({ type: 'size', width: 200, height: 150 });
     assert.deepEqual(host.shown, { width: 200, height: 150 });
-    assert.ok(session.shown);
+    assert.ok(session.shown());
 });
 
 test('a popup shows only once', () => {
@@ -36,7 +36,7 @@ test('activating hands the value on and closes the popup', () => {
     assert.deepEqual(events, [['activate', [1, 0]], ['gone']]);
     assert.equal(host.popdowns, 1);
     assert.equal(host.disposed, 1);
-    assert.ok(session.gone);
+    assert.ok(session.gone());
 });
 
 test('activating without a value gives null', () => {
@@ -98,7 +98,7 @@ test('a popup ignores messages it does not understand', () => {
     }
     assert.equal(host.shown, null);
     assert.deepEqual(events, []);
-    assert.ok(!session.gone);
+    assert.ok(!session.gone());
 });
 
 test('a popup closed before it has a host still goes', () => {

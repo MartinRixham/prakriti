@@ -38,8 +38,8 @@ export class AppWindow {
                 minimize: () => win.minimize(),
                 maximize: () => win.maximize(),
                 unmaximize: () => win.unmaximize(),
-                get maximized() { return win.maximized; },
-                get active() { return win.is_active; },
+                maximized: () => win.maximized,
+                active: () => win.is_active,
                 toplevelState() {
                     const st = win.get_surface()?.get_state() ?? 0;
                     return {

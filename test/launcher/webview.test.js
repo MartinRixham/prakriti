@@ -13,7 +13,7 @@ function fakeView(setup) {
 test('fireEvent dispatches a CustomEvent with the detail', () => {
     const view = fakeView();
     fireEvent(view, 'apppopup', { id: 'm', value: [0, 1] });
-    assert.deepEqual(view.page.events, [{ type: 'apppopup', detail: { id: 'm', value: [0, 1] } }]);
+    assert.deepEqual(view.page.events(), [{ type: 'apppopup', detail: { id: 'm', value: [0, 1] } }]);
 });
 
 test('fireEvent makes a real CustomEvent', () => {
@@ -26,11 +26,11 @@ test('fireEvent survives awkward strings', () => {
     const view = fakeView();
     const nasty = `quote " apostrophe ' backslash \\ newline \n </script>   ${'${x}'}`;
     fireEvent(view, `name'"`, { nasty });
-    assert.deepEqual(view.page.events, [{ type: `name'"`, detail: { nasty } }]);
+    assert.deepEqual(view.page.events(), [{ type: `name'"`, detail: { nasty } }]);
 });
 
 test('fireEvent gives null for an undefined detail', () => {
     const view = fakeView();
     fireEvent(view, 'x');
-    assert.deepEqual(view.page.events, [{ type: 'x', detail: null }]);
+    assert.deepEqual(view.page.events(), [{ type: 'x', detail: null }]);
 });

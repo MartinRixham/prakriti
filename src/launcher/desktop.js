@@ -11,15 +11,15 @@ export class Desktop {
         this.#settings = gtkSettings;
     }
 
-    get dark() {
+    dark() {
         return !!this.#style.dark;
     }
 
-    get accent() {
+    accent() {
         return this.#style.system_supports_accent_colors ? rgbaToHex(this.#style.get_accent_color_rgba()) : '';
     }
 
-    get buttonLayout() {
+    buttonLayout() {
         return this.#settings.gtk_decoration_layout ?? '';
     }
 

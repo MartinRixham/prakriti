@@ -80,11 +80,11 @@ export class Page {
         return this.get('__settled');
     }
 
-    get events() {
+    events() {
         return this.get('__events');
     }
 
-    get errors() {
+    errors() {
         return this.get('__errors');
     }
 }

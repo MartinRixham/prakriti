@@ -59,7 +59,9 @@ test_stage = custom_target('test-stage',
 # ': ' keeps 'launcher/popup' from matching 'launcher/popup-session'.
 unit_suites = [
   'frontend/window', 'frontend/close', 'frontend/minimize', 'frontend/maximize',
-  'frontend/app-header', 'frontend/main-menu',
+  'frontend/button', 'frontend/toggles', 'frontend/entry', 'frontend/spin-button',
+  'frontend/scale', 'frontend/progress-bar', 'frontend/drop-down', 'frontend/containers',
+  'frontend/app-header', 'frontend/main-menu', 'frontend/status-page',
   'launcher/paths', 'launcher/colour', 'launcher/desktop',
   'launcher/window-controller', 'launcher/popup-session', 'launcher/popups',
   'launcher/bridge', 'launcher/messaging', 'launcher/webview',
@@ -80,7 +82,7 @@ endforeach
 mutter = find_program('mutter', required: get_option('integration_tests'))
 dbus_run_session = find_program('dbus-run-session', required: get_option('integration_tests'))
 if mutter.found() and dbus_run_session.found()
-  foreach name : ['integration/window', 'integration/popup']
+  foreach name : ['integration/window', 'integration/popup', 'integration/widgets']
     test(name, find_program('sh'),
       args: [files('test/integration/run.sh'),
         gjs, '-m', meson.current_build_dir() / 'test-stage/test/integration/run.js', name + ': '],

@@ -51,7 +51,7 @@ export class WindowController {
                 host.minimize();
                 return null;
             case 'win.zoom':
-                if (host.maximized) host.unmaximize();
+                if (host.maximized()) host.unmaximize();
                 else host.maximize();
                 return null;
             case 'win.getState':
@@ -60,7 +60,7 @@ export class WindowController {
                 this.startDrag();
                 return null;
             case 'theme.get':
-                return { dark: this.#desktop.dark };
+                return { dark: this.#desktop.dark() };
             default:
                 throw new Error(`Unknown call: ${method}`);
         }
@@ -82,7 +82,7 @@ export class WindowController {
             fullscreen: !!fullscreen,
             maximized: !fullscreen && !!maximized,
             minimized: !!minimized,
-            focused: !!this.#host.active,
+            focused: !!this.#host.active(),
         };
     }
 
@@ -97,7 +97,7 @@ export class WindowController {
 
     // Gaining the focus is reported at once, losing it only if it lasts.
     activeChanged() {
-        if (this.#host.active) this.stateChanged();
+        if (this.#host.active()) this.stateChanged();
         else this.#host.later(FOCUS_LOSS_GRACE_MILLISECONDS, () => this.stateChanged());
     }
 
@@ -108,12 +108,12 @@ export class WindowController {
     }
 
     desktopChanged() {
-        this.#host.runScript(emitScript('theme', { dark: this.#desktop.dark }));
+        this.#host.runScript(emitScript('theme', { dark: this.#desktop.dark() }));
         this.#sendDesktopStyle();
     }
 
     #sendDesktopStyle() {
         if (!this.#wantsDesktopStyle) return;
-        this.#host.runScript(desktopStyleScript(this.#desktop.buttonLayout, this.#desktop.accent));
+        this.#host.runScript(desktopStyleScript(this.#desktop.buttonLayout(), this.#desktop.accent()));
     }
 }

@@ -1,11 +1,6 @@
-/* GTK4 / libadwaita look. Values come from libadwaita 1.10's own stylesheet.
-   Follows the system dark/light setting: light-dark(<light>, <dark>).
-   Note: @media (prefers-color-scheme) does NOT follow it (see app.js). */
-
 :root {
     color-scheme: light dark;
 
-    /* libadwaita named colours */
     --window-bg:     light-dark(#fafafb, #222226);
     --window-fg:     light-dark(rgb(0 0 6 / 80%), #ffffff);
     --view-bg:       light-dark(#ffffff, #1d1d20);
@@ -20,15 +15,12 @@
     --dim-opacity:    55%;
     --disabled-opacity: 50%;
 
-    /* Accent: the user's GNOME accent colour (set from app.js), blue if unknown.
-       --accent is the readable text/icon version, like libadwaita's. */
     --accent-bg:  #3584e4;
     --accent-fg:  #ffffff;
     --accent:     oklab(from var(--accent-bg) light-dark(min(l, 0.5), max(l, 0.85)) a b);
     --destructive-bg: light-dark(#e01b24, #c01c28);
     --success-bg:     light-dark(#2ec27e, #26a269);
 
-    /* Older names the template used, mapped onto the Adwaita palette */
     --bg:       var(--window-bg);
     --bg-alt:   var(--card-bg);
     --fg:       var(--window-fg);
@@ -39,10 +31,6 @@
 
     --ease: cubic-bezier(0.25, 0.46, 0.45, 0.94);
 }
-
-/* ---- Window ------------------------------------------------------------ */
-/* libadwaita draws the window's frame (rounded corners, shadow, border) and
-   clips the page to it; .window fills it. */
 
 html, body {
     height: 100%;
@@ -73,7 +61,6 @@ body {
 
 ::selection { background: color-mix(in srgb, var(--accent-bg) 25%, transparent); }
 
-/* Overlay-style thin scrollbars, like GtkScrolledWindow */
 .content::-webkit-scrollbar { width: 14px; height: 14px; }
 .content::-webkit-scrollbar-track { background: transparent; }
 .content::-webkit-scrollbar-thumb {
@@ -86,10 +73,6 @@ body {
     background-color: color-mix(in srgb, currentColor 40%, transparent);
     border-width: 3px;
 }
-
-/* ---- Header bar (AdwHeaderBar, flat style) ------------------------------ */
-/* Same colour as the page and no bottom border, like a flat header bar in
-   an AdwToolbarView. */
 
 .headerbar {
     flex: none;
@@ -134,10 +117,8 @@ body {
 .headerbar,
 .headerbar > * { transition: opacity 200ms ease-out; }
 
-/* Fullscreen: no title bar, like GTK */
 :root.fullscreen .headerbar { display: none; }
 
-/* Window controls (GtkWindowControls): 16px icon in a 24px circle */
 .headerbar .wc { display: flex; align-items: center; }
 .headerbar .wc:empty { display: none; }   /* no buttons on this side */
 .headerbar .wc button {
@@ -160,13 +141,6 @@ body {
 }
 .headerbar .wc button:hover > svg  { background: color-mix(in srgb, currentColor 15%, transparent); }
 .headerbar .wc button:active > svg { background: color-mix(in srgb, currentColor 30%, transparent); }
-
-/* ---- Buttons (GtkButton) ------------------------------------------------ */
-/* <button>                       regular
-   <button class="flat">          no background until hovered (header bars)
-   <button class="suggested-action">  accent-coloured
-   <button class="destructive-action">
-   <button class="pill">          large rounded (status pages)            */
 
 svg { width: 16px; height: 16px; fill: currentColor; flex: none; }
 
@@ -192,12 +166,29 @@ button {
                 outline-color 200ms var(--ease), outline-width 200ms var(--ease),
                 outline-offset 200ms var(--ease);
 }
-button:has(> svg:only-child) { padding: 0; }
+button:has(> svg:only-child),
+button.image-button { padding: 0; }
+button > .icon { display: inline-flex; }
+button > .icon:empty,
+button > .label:empty { display: none; }
+button.circular { border-radius: 9999px; }
+button.circular.text-button { padding: 0 17px; }
+
+/* GtkToggleButton, pressed in */
+button.toggle.checked { background: color-mix(in srgb, currentColor 30%, transparent); }
+button.toggle.checked:hover { background: color-mix(in srgb, currentColor 35%, transparent); }
+button.toggle.checked:active { background: color-mix(in srgb, currentColor 40%, transparent); }
+button.flat.toggle.checked { background: color-mix(in srgb, currentColor 10%, transparent); }
+button.flat.toggle.checked:hover { background: color-mix(in srgb, currentColor 13%, transparent); }
+button.flat.toggle.checked:active { background: color-mix(in srgb, currentColor 19%, transparent); }
 button:hover  { background: color-mix(in srgb, currentColor 15%, transparent); }
 button:active { background: color-mix(in srgb, currentColor 30%, transparent); }
 button:disabled { opacity: var(--disabled-opacity); }
 
-button.flat { background: transparent; }
+button.flat,
+.headerbar :where(button:not(.suggested-action, .destructive-action, .switch, .wc > button)) { background: transparent; }
+.headerbar :where(button:not(.suggested-action, .destructive-action, .switch, .wc > button)):hover { background: color-mix(in srgb, currentColor 7%, transparent); }
+.headerbar :where(button:not(.suggested-action, .destructive-action, .switch, .wc > button)):active { background: color-mix(in srgb, currentColor 16%, transparent); }
 button.flat:hover  { background: color-mix(in srgb, currentColor 7%, transparent); }
 button.flat:active { background: color-mix(in srgb, currentColor 16%, transparent); }
 
@@ -211,6 +202,8 @@ button.suggested-action:active,
 button.destructive-action:active { background-image: linear-gradient(rgb(0 0 0 / 20%), rgb(0 0 0 / 20%)); }
 
 button.pill { padding: 10px 32px; border-radius: 9999px; }
+button:disabled,
+input:disabled, select:disabled, textarea:disabled { pointer-events: none; }
 
 /* Keyboard focus ring, as GTK draws it */
 :is(button, input, textarea, select, a):focus-visible {
@@ -237,11 +230,167 @@ textarea, select {
 textarea { padding: 8px 9px; }
 input:focus-visible, textarea:focus-visible, select:focus-visible { outline-offset: -2px; }
 input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color: var(--accent-bg); }
+:is(input, select, textarea):disabled { opacity: var(--disabled-opacity); }
+.entry::placeholder { color: inherit; opacity: var(--dim-opacity); }
+
+.spin-button {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 9px;
+    background: color-mix(in srgb, currentColor 10%, transparent);
+}
+.spin-button:focus-within { outline: 2px solid color-mix(in srgb, var(--accent) 50%, transparent); outline-offset: -2px; }
+.spin-button > .entry {
+    width: 6ch;
+    flex: 1;
+    background: none;
+    text-align: start;
+}
+.spin-button > .entry:focus-visible { outline: none; }
+.spin-button > button { border-radius: 0; }
+.spin-button > button:last-child { border-radius: 0 9px 9px 0; }
+
+.check-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 34px;
+    cursor: default;
+    user-select: none;
+    -webkit-user-select: none;
+}
+.check-button > .label:empty { display: none; }
+.check-button > input {
+    appearance: none;
+    -webkit-appearance: none;
+    flex: none;
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    border-radius: 6px;
+    background: transparent;
+    box-shadow: inset 0 0 0 2px color-mix(in srgb, currentColor 15%, transparent);
+    transition: background-color 200ms var(--ease), box-shadow 200ms var(--ease);
+}
+.check-button:hover > input { box-shadow: inset 0 0 0 2px color-mix(in srgb, currentColor 20%, transparent); }
+.check-button > input:checked {
+    background: var(--accent-bg) center / 14px no-repeat
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='white' d='M12.7 3.3 6 10 3.3 7.3l-1.4 1.4L6 12.8l8.1-8.1z'/%3E%3C/svg%3E");
+    box-shadow: none;
+}
+.check-button > input:focus-visible { outline-offset: 2px; }
+
+button.switch {
+    position: relative;
+    flex: none;
+    width: 48px;
+    min-width: 48px;
+    height: 26px;
+    min-height: 26px;
+    padding: 0;
+    border-radius: 14px;
+    background: color-mix(in srgb, currentColor 15%, transparent);
+}
+button.switch:hover { background: color-mix(in srgb, currentColor 20%, transparent); }
+button.switch:active { background: color-mix(in srgb, currentColor 25%, transparent); }
+button.switch.checked { background: var(--accent-bg); }
+button.switch.checked:hover { background-image: linear-gradient(rgb(255 255 255 / 10%), rgb(255 255 255 / 10%)); }
+button.switch > .slider {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 20px;
+    height: 20px;
+    border-radius: 100%;
+    background: light-dark(#ffffff, #d2d2d2);
+    box-shadow: 0 2px 4px rgb(0 0 6 / 20%);
+    transition: transform 200ms var(--ease);
+}
+button.switch.checked > .slider { transform: translateX(22px); background: #ffffff; }
+:dir(rtl) button.switch.checked > .slider { transform: translateX(-22px); }
+:dir(rtl) button.switch > .slider { left: auto; right: 3px; }
+
+input.scale {
+    -webkit-appearance: none;
+    appearance: none;
+    min-width: 120px;
+    height: 26px;
+    margin: 0;
+    background: transparent;
+    --fraction: 0;
+}
+input.scale::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: 10px;
+    background: linear-gradient(to right, var(--accent-bg) calc(var(--fraction) * 100%),
+        color-mix(in srgb, currentColor 15%, transparent) calc(var(--fraction) * 100%));
+}
+input.scale::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 20px;
+    height: 20px;
+    margin-top: -8px;
+    border-radius: 100%;
+    background: light-dark(#ffffff, #d2d2d2);
+    box-shadow: 0 0 0 1px rgb(0 0 6 / 10%), 0 2px 4px rgb(0 0 6 / 20%);
+    transition: background 200ms var(--ease);
+}
+input.scale:hover::-webkit-slider-thumb { background: light-dark(#f5f5f5, #e0e0e0); }
+input.scale:focus-visible { outline: none; }
+input.scale:focus-visible::-webkit-slider-thumb {
+    outline: 2px solid color-mix(in srgb, var(--accent) 50%, transparent);
+    outline-offset: 0;
+}
+
+.progress-bar { display: flex; align-items: center; min-width: 120px; min-height: 8px; --fraction: 0%; }
+.progress-bar > .trough {
+    flex: 1;
+    height: 8px;
+    border-radius: 99px;
+    overflow: hidden;
+    background: color-mix(in srgb, currentColor 15%, transparent);
+}
+.progress-bar .progress {
+    width: var(--fraction);
+    height: 100%;
+    border-radius: 99px;
+    background: var(--accent-bg);
+    transition: width 200ms var(--ease);
+}
+
+.spinner { display: inline-flex; --size: 16px; }
+.spinner > svg {
+    width: var(--size);
+    height: var(--size);
+    fill: none;
+    stroke-width: 2px;
+    animation: spinner-rotate 1s linear infinite;
+}
+.spinner .track { stroke: color-mix(in srgb, currentColor 15%, transparent); }
+.spinner .arc { stroke: currentColor; stroke-linecap: round; stroke-dasharray: 13 41; }
+@keyframes spinner-rotate { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: reduce) { .spinner > svg { animation-duration: 3s; } }
+
+.drop-down { position: relative; display: inline-flex; align-items: center; }
+.drop-down > select {
+    -webkit-appearance: none;
+    appearance: none;
+    min-width: 34px;
+    padding: 0 32px 0 10px;
+    cursor: default;
+    transition: background 200ms var(--ease);
+}
+.drop-down > select:hover { background: color-mix(in srgb, currentColor 15%, transparent); }
+.drop-down > select:active { background: color-mix(in srgb, currentColor 30%, transparent); }
+.drop-down > .arrow {
+    position: absolute;
+    inset-inline-end: 10px;
+    display: inline-flex;
+    pointer-events: none;
+}
 
 a { color: var(--accent); }
 a:hover { text-decoration-thickness: 2px; }
-
-/* ---- Cards and boxed lists ---------------------------------------------- */
 
 .card {
     background: var(--card-bg);
@@ -265,8 +414,55 @@ a:hover { text-decoration-thickness: 2px; }
     box-sizing: border-box;
 }
 .boxed-list > * + * { box-shadow: inset 0 1px var(--card-shade); }
+.boxed-list > .row { display: block; min-height: 0; padding: 0; }
+.boxed-list > .row:first-child .action-row { border-radius: 12px 12px 0 0; }
+.boxed-list > .row:last-child .action-row { border-radius: 0 0 12px 12px; }
+.boxed-list > .row:only-child .action-row { border-radius: 12px; }
 
-/* ---- Typography (libadwaita style classes) ------------------------------ */
+.action-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 50px;
+    padding: 6px 12px;
+    box-sizing: border-box;
+}
+.action-row.activatable { transition: background 200ms var(--ease); }
+.action-row.activatable:hover { background: color-mix(in srgb, currentColor 3%, transparent); }
+.action-row.activatable:active { background: color-mix(in srgb, currentColor 8%, transparent); }
+.action-row > .prefixes,
+.action-row > .suffixes { display: flex; align-items: center; gap: 6px; }
+.action-row > .prefixes:empty,
+.action-row > .suffixes:empty { display: none; }
+.action-row > .row-title {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 6px 0;
+}
+.action-row .subtitle { font-size: 9pt; opacity: var(--dim-opacity); }
+
+.box { display: flex; gap: var(--spacing, 0); --spacing: 0; }
+.box.horizontal { flex-direction: row; }
+.box.vertical { flex-direction: column; }
+.box.homogeneous > * { flex: 1 1 0; }
+.box.horizontal > * { display: flex; align-items: center; }
+.box.vertical > * { display: flex; flex-direction: column; }
+.box[data-halign="start"]  { justify-content: flex-start; }
+.box[data-halign="center"] { justify-content: center; }
+.box[data-halign="end"]    { justify-content: flex-end; }
+.box.vertical[data-halign="start"]  { align-items: flex-start; justify-content: initial; }
+.box.vertical[data-halign="center"] { align-items: center; justify-content: initial; }
+.box.vertical[data-halign="end"]    { align-items: flex-end; justify-content: initial; }
+.box.horizontal[data-valign="start"]  { align-items: flex-start; }
+.box.horizontal[data-valign="center"] { align-items: center; }
+.box.horizontal[data-valign="end"]    { align-items: flex-end; }
+.box.vertical[data-valign="center"] { justify-content: center; }
+.box.vertical[data-valign="end"]    { justify-content: flex-end; }
+/* Extra space for the children: padding round a box's contents */
+.box.margin { padding: 12px; }
 
 .title-1 { font-size: 20pt; font-weight: 800; margin: 0; }
 .title-2 { font-size: 15pt; font-weight: 800; margin: 0; }
@@ -275,8 +471,13 @@ a:hover { text-decoration-thickness: 2px; }
 .heading { font-weight: 700; }
 .dim-label { opacity: var(--dim-opacity); }
 .body { margin: 0; line-height: 1.4; }
-
-/* ---- Status page (AdwStatusPage) ---------------------------------------- */
+.caption { font-size: 9pt; }
+.caption-heading { font-size: 9pt; font-weight: 700; }
+.monospace { font-family: "Adwaita Mono", monospace; }
+.numeric { font-variant-numeric: tabular-nums; }
+.label { white-space: nowrap; }
+.label.wrap { white-space: normal; overflow-wrap: anywhere; }
+.label.selectable { user-select: text; -webkit-user-select: text; cursor: text; }
 
 .status-page {
     min-height: 100%;
@@ -290,14 +491,12 @@ a:hover { text-decoration-thickness: 2px; }
     text-align: center;
 }
 .status-page > .icon {
-    width: 128px;
-    height: 128px;
-    fill: none;   /* outline icon: drawn with stroke */
+    display: flex;
     color: color-mix(in srgb, currentColor var(--dim-opacity), transparent);
 }
+.status-page > .icon > svg { width: 128px; height: 128px; }
 .status-page .text { display: flex; flex-direction: column; gap: 12px; max-width: 360px; }
-
-/* ---- popover menu ------ */
+.status-page > .child:empty { display: none; }
 
 button.flat.checked,
 button.flat.checked:hover { background: color-mix(in srgb, currentColor 10%, transparent); }

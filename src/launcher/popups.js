@@ -14,7 +14,7 @@ export class Popups {
         this.#createHost = createHost;
     }
 
-    get open() {
+    open() {
         return [...this.#open.values()];
     }
 
@@ -31,7 +31,7 @@ export class Popups {
     }
 
     closeAll() {
-        for (const session of this.open) {
+        for (const session of this.open()) {
             session.close();
         }
     }

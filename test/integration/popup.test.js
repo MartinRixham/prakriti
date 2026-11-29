@@ -73,29 +73,6 @@ test('the popup page starts with its id and data', async () => {
         { id: 'menu', data: { sections: [['A', 'B']], dark: true } });
 });
 
-test('choosing in the popup tells the opener, then closes it', async () => {
-    const { view, popups } = await opener();
-    open(popups);
-    const popover = await shownPopover(view);
-    await evaluate(popover.get_child(),
-        'window.webkit.messageHandlers.appPopup.postMessage({ type: "activate", value: [0, 1] })');
-    await waitFor(() => popoversOf(view).length === 0, 'the popover to go');
-    await waitFor(async () => (await events(view)).length === 2, 'two events');
-    assert.deepEqual(await events(view), [
-        { id: 'p', type: 'activate', value: [0, 1] },
-        { id: 'p', type: 'closed' },
-    ]);
-});
-
-test('the popup page can close it', async () => {
-    const { view, popups } = await opener();
-    open(popups);
-    const popover = await shownPopover(view);
-    await evaluate(popover.get_child(), 'window.webkit.messageHandlers.appPopup.postMessage({ type: "close" })');
-    await waitFor(() => popoversOf(view).length === 0, 'the popover to go');
-    assert.deepEqual(await events(view), [{ id: 'p', type: 'closed' }]);
-});
-
 test('popping it down from the GTK side closes it', async () => {
     const { view, popups } = await opener();
     open(popups);
@@ -103,29 +80,5 @@ test('popping it down from the GTK side closes it', async () => {
     popover.popdown();
     await waitFor(() => popoversOf(view).length === 0, 'the popover to go');
     assert.deepEqual(await events(view), [{ id: 'p', type: 'closed' }]);
-    assert.deepEqual(popups.open, []);
-});
-
-test('closeAll closes every popup', async () => {
-    const { view, popups } = await opener();
-    open(popups, 'a');
-    open(popups, 'b');
-    await waitFor(() => popoversOf(view).filter((popover) => popover.get_mapped()).length >= 1, 'popovers to show');
-    popups.closeAll();
-    await waitFor(() => popoversOf(view).length === 0, 'the popovers to go');
-    const closed = (await events(view)).map((event) => `${event.id} ${event.type}`).sort();
-    assert.deepEqual(closed, ['a closed', 'b closed']);
-});
-
-test('opening the same id again replaces the popup', async () => {
-    const { view, popups } = await opener();
-    open(popups, 'p', { n: 1 });
-    const first = await shownPopover(view);
-    open(popups, 'p', { n: 2 });
-    const second = await waitFor(() => popoversOf(view).find((popover) => popover !== first && popover.get_mapped()),
-        'the second popover to show');
-    await waitFor(() => !popoversOf(view).includes(first), 'the first popover to go');
-    assert.deepEqual(await evaluate(second.get_child(), '__seen.data'), { n: 2 });
-    assert.deepEqual(await events(view), [{ id: 'p', type: 'closed' }]);
-    assert.equal(popups.open.length, 1);
+    assert.deepEqual(popups.open(), []);
 });

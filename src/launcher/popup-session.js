@@ -18,9 +18,9 @@ export class PopupSession {
         this.#onGone = onGone;
     }
 
-    get shown() { return this.#shown; }
+    shown() { return this.#shown; }
 
-    get gone() { return this.#gone; }
+    gone() { return this.#gone; }
 
     start(host) {
         this.#host = host;

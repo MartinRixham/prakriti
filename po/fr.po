@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: org.example.App\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 13:51+0000\n"
+"POT-Creation-Date: 2026-11-29 11:13+0000\n"
 "Language-Team: French\n"
 "Language: fr\n"
 "MIME-Version: 1.0\n"
@@ -13,31 +13,51 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
-#: data/org.example.App.desktop.in:3 src/frontend/app.js:8
-#: src/frontend/app-header.js:10
+#: data/org.example.App.desktop.in:3 src/frontend/app.js:10
+#: src/frontend/app.js:18 src/frontend/app-header.js:11
 msgid "App"
 msgstr "App"
 
-#: src/frontend/app-header.js:11
+#: src/frontend/app.js:19
+msgid "Nothing here yet. Edit src/frontend/index.html to build your interface."
+msgstr "Rien pour l’instant. Modifiez src/frontend/index.html pour construire votre interface."
+
+#: src/frontend/app.js:20
+msgid "Get Started"
+msgstr "Commencer"
+
+#: src/frontend/app-header.js:12
 msgid "New"
 msgstr "Nouveau"
 
-#: src/frontend/app-header.js:12
-msgid "Main Menu"
-msgstr "Menu principal"
-
-#: src/frontend/main-menu.js:7
+#: src/frontend/main-menu.js:8
 msgid "Preferences"
 msgstr "Préférences"
 
-#: src/frontend/main-menu.js:8
+#: src/frontend/main-menu.js:9
 msgid "Keyboard Shortcuts"
 msgstr "Raccourcis clavier"
 
-#: src/frontend/main-menu.js:9
+#: src/frontend/main-menu.js:10
 msgid "About App"
 msgstr "À propos d’App"
 
-#: src/frontend/main-menu.js:12
+#: src/frontend/main-menu.js:14
 msgid "Quit"
 msgstr "Quitter"
+
+#: src/frontend/lib/menu-button.js:46
+msgid "Main Menu"
+msgstr "Menu principal"
+
+#: src/frontend/lib/spin-button.js:109
+msgid "Decrement"
+msgstr "Diminuer"
+
+#: src/frontend/lib/spin-button.js:121
+msgid "Increment"
+msgstr "Augmenter"
+
+#: src/frontend/lib/spinner.js:25
+msgid "Loading"
+msgstr "Chargement"

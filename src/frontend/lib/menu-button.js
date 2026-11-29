@@ -14,7 +14,7 @@ export class MenuButton {
     }
 
     async onBind(element) {
-        element.innerHTML = await loadTemplate("lib/html/button.html");
+        element.innerHTML = await loadTemplate("lib/html/menu-button.html");
 
         window.addEventListener('apppopup', (event) => {
             if (event.detail.type === 'activate') {
