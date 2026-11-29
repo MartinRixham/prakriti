@@ -1,9 +1,8 @@
-// Label, Spinner, Box, ListBox, ActionRow and the Window's content.
+// Label, Spinner, ListBox, ActionRow and the Window's content.
 
 import { assert, suite, test } from '../../harness.js';
 import { Label } from '../../../src/frontend/lib/label.js';
 import { Spinner } from '../../../src/frontend/lib/spinner.js';
-import { Box } from '../../../src/frontend/lib/box.js';
 import { ListBox } from '../../../src/frontend/lib/list-box.js';
 import { ActionRow } from '../../../src/frontend/lib/action-row.js';
 import { Switch } from '../../../src/frontend/lib/switch.js';
@@ -31,15 +30,6 @@ test('A Spinner shows only while spinning', async () => {
     assert.ok(spinner.spinner().visible());
     spinner.spinning = false;
     assert.ok(!spinner.spinner().visible());
-});
-
-test('A Box holds its children, horizontal unless told otherwise', async () => {
-    const a = new Label('a'), b = new Label('b');
-
-    assert.deepEqual(new Box('horizontal', 0, [a, b]).children, [a, b]);
-    assert.equal(new Box().orientation(), 'horizontal');
-    assert.equal(new Box('vertical').orientation(), 'vertical');
-    assert.equal(new Box('sideways').orientation(), 'horizontal');
 });
 
 test('A ListBox holds its rows', async () => {
@@ -101,7 +91,7 @@ test('A row with nothing to activate ignores clicks', async () => {
 });
 
 test('A Window has the content it is given, and none without', async () => {
-    const content = new Box();
+    const content = new Label('Content');
 
     assert.equal(new Window({}, content).content, content);
     assert.equal(new Window({}).content, null);

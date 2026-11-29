@@ -12,7 +12,7 @@ export class Label {
 
     #selectable;
 
-    constructor(text = '', classes = [], wrap = false, selectable = false) {
+    constructor(text, classes = [], wrap = false, selectable = false) {
         this.text = text;
         this.#classes = classes;
         this.#wrap = wrap;

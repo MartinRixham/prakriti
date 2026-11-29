@@ -444,26 +444,6 @@ a:hover { text-decoration-thickness: 2px; }
 }
 .action-row .subtitle { font-size: 9pt; opacity: var(--dim-opacity); }
 
-.box { display: flex; gap: var(--spacing, 0); --spacing: 0; }
-.box.horizontal { flex-direction: row; }
-.box.vertical { flex-direction: column; }
-.box.homogeneous > * { flex: 1 1 0; }
-.box.horizontal > * { display: flex; align-items: center; }
-.box.vertical > * { display: flex; flex-direction: column; }
-.box[data-halign="start"]  { justify-content: flex-start; }
-.box[data-halign="center"] { justify-content: center; }
-.box[data-halign="end"]    { justify-content: flex-end; }
-.box.vertical[data-halign="start"]  { align-items: flex-start; justify-content: initial; }
-.box.vertical[data-halign="center"] { align-items: center; justify-content: initial; }
-.box.vertical[data-halign="end"]    { align-items: flex-end; justify-content: initial; }
-.box.horizontal[data-valign="start"]  { align-items: flex-start; }
-.box.horizontal[data-valign="center"] { align-items: center; }
-.box.horizontal[data-valign="end"]    { align-items: flex-end; }
-.box.vertical[data-valign="center"] { justify-content: center; }
-.box.vertical[data-valign="end"]    { justify-content: flex-end; }
-/* Extra space for the children: padding round a box's contents */
-.box.margin { padding: 12px; }
-
 .title-1 { font-size: 20pt; font-weight: 800; margin: 0; }
 .title-2 { font-size: 15pt; font-weight: 800; margin: 0; }
 .title-3 { font-size: 15pt; font-weight: 700; margin: 0; }
@@ -479,24 +459,6 @@ a:hover { text-decoration-thickness: 2px; }
 .label.wrap { white-space: normal; overflow-wrap: anywhere; }
 .label.selectable { user-select: text; -webkit-user-select: text; cursor: text; }
 
-.status-page {
-    min-height: 100%;
-    box-sizing: border-box;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 36px;
-    padding: 36px 12px;
-    text-align: center;
-}
-.status-page > .icon {
-    display: flex;
-    color: color-mix(in srgb, currentColor var(--dim-opacity), transparent);
-}
-.status-page > .icon > svg { width: 128px; height: 128px; }
-.status-page .text { display: flex; flex-direction: column; gap: 12px; max-width: 360px; }
-.status-page > .child:empty { display: none; }
 
 button.flat.checked,
 button.flat.checked:hover { background: color-mix(in srgb, currentColor 10%, transparent); }

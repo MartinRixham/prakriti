@@ -110,7 +110,7 @@ export class SpinButton {
     increment = new Binding({
         async init(element) {
             setLabel(element, _('Increment'));
-            element.innerHTML = loadIcon('actions/list-add-symbolic.svg');
+            element.innerHTML = await loadIcon('actions/list-add-symbolic.svg');
         },
         update(element) {
             element.disabled = !this.sensitive || this.value >= this.#max;

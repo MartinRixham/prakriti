@@ -22,7 +22,6 @@ page, and the `onX` callbacks hear of changes the user makes.
 | `ProgressBar(fraction, label)` | GtkProgressBar |
 | `Spinner(spinning, size)` | AdwSpinner |
 | `DropDown(items, onSelected, selected, label)` | GtkDropDown |
-| `Box(orientation, spacing, children, classes, homogeneous, halign, valign)` | GtkBox |
 | `ListBox(rows, classes)`, `ActionRow(title, subtitle, suffixes, activatable, prefixes)` | GtkListBox (boxed list), AdwActionRow |
 
 Every parameter has a default, so trailing ones can be left out. A
@@ -31,24 +30,48 @@ button's `title` is its label, or its tooltip when it has an icon. A
 its accessible name. An ActionRow's `activatable` is a function to call
 when the row is clicked, or a widget to activate, such as its switch.
 
-`Window(headerBar, content)` shows `content` below the header bar. (The
-demo's placeholder page is a `StatusPage`, after AdwStatusPage, in
-`src/frontend/status-page.js`: it is the demo's, not the lib's.)
+`Window(headerBar, content)` shows `content` below the header bar. There
+is no layout widget: lay a page out in HTML and CSS instead, with a class
+whose fields are its widgets, each bound to an element of its template by
+name:
 
 ```js
-const dark = new Switch(_('Dark mode'));
+class Settings {
 
-new Window(new AppHeader(), new Box('vertical', 12, [
-    new Label(_('Settings'), ['title-2']),
-    new ListBox([new ActionRow(_('Dark mode'), '', [dark], dark)]),
-], ['margin']));
+    heading = new Label(_('Settings'), ['title-2']);
+
+    dark = new Switch(_('Dark mode'));
+
+    list = new ListBox([new ActionRow(_('Dark mode'), '', [this.dark], this.dark)]);
+
+    async onBind(element) {
+        element.innerHTML = await loadTemplate('html/settings.html');
+    }
+}
+
+new Window(new AppHeader(), new Settings());
 ```
+
+```html
+<div class="settings">
+  <div data-bind="heading"></div>
+  <div data-bind="list"></div>
+</div>
+```
+
+Name each field apart from the bindings in its widget's own template (a
+ListBox's `rows`, a Label's `label`, a Button's `button`, a Spinner's
+`spinner`, ...): Datum applies those to the element the widget is bound to
+as well.
+
+The demo's page, `src/frontend/gallery.js`, does this for every widget,
+laid out by `html/gallery.html` and styled by `app.css`.
 
 `classes` takes libadwaita's style classes (`suggested-action`, `flat`,
 `pill`, `title-1`, `dim-label`, ...). Icons are paths in the Adwaita
-symbolic theme, such as `actions/list-add-symbolic.svg`. A Box's `children`
-and a ListBox's `rows` are arrays bound to the page: `push`, `splice` and the
-rest add and remove widgets.
+symbolic theme, such as `actions/list-add-symbolic.svg`. A ListBox's `rows`
+are an array bound to the page: `push`, `splice` and the rest add and remove
+rows.
 
 ## Running the tests
 

@@ -58,7 +58,7 @@ export class Scale {
             element.disabled = !this.sensitive;
         },
         events: {
-            input(event, element) { this.setValue(element.value); },
+            input(_, element) { this.setValue(element.value); },
         },
     });
 }

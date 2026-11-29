@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: org.example.App\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 11:13+0000\n"
+"POT-Creation-Date: 2026-11-29 14:27+0000\n"
 "Language-Team: French\n"
 "Language: fr\n"
 "MIME-Version: 1.0\n"
@@ -13,22 +13,127 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
-#: data/org.example.App.desktop.in:3 src/frontend/app.js:10
-#: src/frontend/app.js:18 src/frontend/app-header.js:11
+#: data/org.example.App.desktop.in:3 src/frontend/app.js:9
+#: src/frontend/app-header.js:11
 msgid "App"
 msgstr "App"
-
-#: src/frontend/app.js:19
-msgid "Nothing here yet. Edit src/frontend/index.html to build your interface."
-msgstr "Rien pour l’instant. Modifiez src/frontend/index.html pour construire votre interface."
-
-#: src/frontend/app.js:20
-msgid "Get Started"
-msgstr "Commencer"
 
 #: src/frontend/app-header.js:12
 msgid "New"
 msgstr "Nouveau"
+
+#. Buttons
+#: src/frontend/gallery.js:23
+msgid "Buttons"
+msgstr "Boutons"
+
+#: src/frontend/gallery.js:25
+msgid "Regular"
+msgstr "Normal"
+
+#: src/frontend/gallery.js:27
+msgid "Flat"
+msgstr "Plat"
+
+#: src/frontend/gallery.js:29
+msgid "Suggested"
+msgstr "Suggéré"
+
+#: src/frontend/gallery.js:31
+msgid "Destructive"
+msgstr "Destructif"
+
+#: src/frontend/gallery.js:33
+msgid "Bold"
+msgstr "Gras"
+
+#: src/frontend/gallery.js:35
+msgid "Italic"
+msgstr "Italique"
+
+#: src/frontend/gallery.js:37
+msgid "Underline"
+msgstr "Souligné"
+
+#: src/frontend/gallery.js:39
+msgid "Star"
+msgstr "Marquer"
+
+#: src/frontend/gallery.js:41
+msgid "Send"
+msgstr "Envoyer"
+
+#. Printing
+#: src/frontend/gallery.js:45
+msgid "Printing"
+msgstr "Impression"
+
+#. Account
+#: src/frontend/gallery.js:51
+msgid "Account"
+msgstr "Compte"
+
+#: src/frontend/gallery.js:53 src/frontend/gallery.js:55
+msgid "Name"
+msgstr "Nom"
+
+#: src/frontend/gallery.js:57
+msgid "Password"
+msgstr "Mot de passe"
+
+#: src/frontend/gallery.js:59
+msgid "Remember me"
+msgstr "Se souvenir de moi"
+
+#: src/frontend/gallery.js:61
+msgid "Not signed in"
+msgstr "Non connecté"
+
+#: src/frontend/gallery.js:65
+msgid "Sign In"
+msgstr "Se connecter"
+
+#: src/frontend/gallery.js:68
+msgid "Signing in…"
+msgstr "Connexion…"
+
+#: src/frontend/gallery.js:73
+msgid "Signed in"
+msgstr "Connecté"
+
+#. Progress
+#: src/frontend/gallery.js:79 src/frontend/gallery.js:81
+#: src/frontend/gallery.js:88
+msgid "Progress"
+msgstr "Progression"
+
+#: src/frontend/gallery.js:92 src/frontend/gallery.js:102
+msgid "Notify When Done"
+msgstr "Notifier à la fin"
+
+#: src/frontend/gallery.js:95 src/frontend/gallery.js:96
+msgid "Paper Size"
+msgstr "Format du papier"
+
+#: src/frontend/gallery.js:96
+msgid "Letter"
+msgstr "Lettre US"
+
+#: src/frontend/gallery.js:96
+msgid "Legal"
+msgstr "Légal US"
+
+#: src/frontend/gallery.js:98 src/frontend/gallery.js:99
+msgid "Copies"
+msgstr "Copies"
+
+#: src/frontend/gallery.js:101
+msgid "Print Both Sides"
+msgstr "Imprimer recto verso"
+
+#: src/frontend/gallery.js:102
+msgid "Show a notification when the job has printed"
+msgstr "Afficher une notification une fois la tâche imprimée"
 
 #: src/frontend/main-menu.js:8
 msgid "Preferences"
@@ -50,14 +155,14 @@ msgstr "Quitter"
 msgid "Main Menu"
 msgstr "Menu principal"
 
-#: src/frontend/lib/spin-button.js:109
+#: src/frontend/lib/spin-button.js:101
 msgid "Decrement"
 msgstr "Diminuer"
 
-#: src/frontend/lib/spin-button.js:121
+#: src/frontend/lib/spin-button.js:112
 msgid "Increment"
 msgstr "Augmenter"
 
-#: src/frontend/lib/spinner.js:25
+#: src/frontend/lib/spinner.js:22
 msgid "Loading"
 msgstr "Chargement"

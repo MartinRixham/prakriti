@@ -8,30 +8,135 @@ msgid ""
 msgstr ""
 "Project-Id-Version: org.example.App\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 11:13+0000\n"
+"POT-Creation-Date: 2026-11-29 14:27+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: \n"
 "MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=CHARSET\n"
+"Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: data/org.example.App.desktop.in:3 src/frontend/app.js:10
-#: src/frontend/app.js:18 src/frontend/app-header.js:11
+#: data/org.example.App.desktop.in:3 src/frontend/app.js:9
+#: src/frontend/app-header.js:11
 msgid "App"
-msgstr ""
-
-#: src/frontend/app.js:19
-msgid "Nothing here yet. Edit src/frontend/index.html to build your interface."
-msgstr ""
-
-#: src/frontend/app.js:20
-msgid "Get Started"
 msgstr ""
 
 #: src/frontend/app-header.js:12
 msgid "New"
+msgstr ""
+
+#. Buttons
+#: src/frontend/gallery.js:23
+msgid "Buttons"
+msgstr ""
+
+#: src/frontend/gallery.js:25
+msgid "Regular"
+msgstr ""
+
+#: src/frontend/gallery.js:27
+msgid "Flat"
+msgstr ""
+
+#: src/frontend/gallery.js:29
+msgid "Suggested"
+msgstr ""
+
+#: src/frontend/gallery.js:31
+msgid "Destructive"
+msgstr ""
+
+#: src/frontend/gallery.js:33
+msgid "Bold"
+msgstr ""
+
+#: src/frontend/gallery.js:35
+msgid "Italic"
+msgstr ""
+
+#: src/frontend/gallery.js:37
+msgid "Underline"
+msgstr ""
+
+#: src/frontend/gallery.js:39
+msgid "Star"
+msgstr ""
+
+#: src/frontend/gallery.js:41
+msgid "Send"
+msgstr ""
+
+#. Printing
+#: src/frontend/gallery.js:45
+msgid "Printing"
+msgstr ""
+
+#. Account
+#: src/frontend/gallery.js:51
+msgid "Account"
+msgstr ""
+
+#: src/frontend/gallery.js:53 src/frontend/gallery.js:55
+msgid "Name"
+msgstr ""
+
+#: src/frontend/gallery.js:57
+msgid "Password"
+msgstr ""
+
+#: src/frontend/gallery.js:59
+msgid "Remember me"
+msgstr ""
+
+#: src/frontend/gallery.js:61
+msgid "Not signed in"
+msgstr ""
+
+#: src/frontend/gallery.js:65
+msgid "Sign In"
+msgstr ""
+
+#: src/frontend/gallery.js:68
+msgid "Signing in…"
+msgstr ""
+
+#: src/frontend/gallery.js:73
+msgid "Signed in"
+msgstr ""
+
+#. Progress
+#: src/frontend/gallery.js:79 src/frontend/gallery.js:81
+#: src/frontend/gallery.js:88
+msgid "Progress"
+msgstr ""
+
+#: src/frontend/gallery.js:92 src/frontend/gallery.js:102
+msgid "Notify When Done"
+msgstr ""
+
+#: src/frontend/gallery.js:95 src/frontend/gallery.js:96
+msgid "Paper Size"
+msgstr ""
+
+#: src/frontend/gallery.js:96
+msgid "Letter"
+msgstr ""
+
+#: src/frontend/gallery.js:96
+msgid "Legal"
+msgstr ""
+
+#: src/frontend/gallery.js:98 src/frontend/gallery.js:99
+msgid "Copies"
+msgstr ""
+
+#: src/frontend/gallery.js:101
+msgid "Print Both Sides"
+msgstr ""
+
+#: src/frontend/gallery.js:102
+msgid "Show a notification when the job has printed"
 msgstr ""
 
 #: src/frontend/main-menu.js:8
@@ -54,14 +159,14 @@ msgstr ""
 msgid "Main Menu"
 msgstr ""
 
-#: src/frontend/lib/spin-button.js:109
+#: src/frontend/lib/spin-button.js:101
 msgid "Decrement"
 msgstr ""
 
-#: src/frontend/lib/spin-button.js:121
+#: src/frontend/lib/spin-button.js:112
 msgid "Increment"
 msgstr ""
 
-#: src/frontend/lib/spinner.js:25
+#: src/frontend/lib/spinner.js:22
 msgid "Loading"
 msgstr ""

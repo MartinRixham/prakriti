@@ -21,7 +21,6 @@
 </script>
 <script type="module">
     import { BindingRoot } from './lib/datum/Datum.js';
-    import { Box } from './lib/box.js';
     import { Label } from './lib/label.js';
     import { Button } from './lib/button.js';
     import { ToggleButton } from './lib/toggle-button.js';
@@ -35,7 +34,6 @@
     import { DropDown } from './lib/drop-down.js';
     import { ListBox } from './lib/list-box.js';
     import { ActionRow } from './lib/action-row.js';
-    import { StatusPage } from './status-page.js';
 
     const call = (name) => (...args) => __calls.push([name, ...args]);
 
@@ -58,18 +56,41 @@
     w.row = new ActionRow('Wi-Fi', 'Connected', [w.rowSwitch], w.rowSwitch);
     w.plainRow = new ActionRow('Plain row');
     w.list = new ListBox([w.row, w.plainRow]);
-    w.box = new Box('vertical', 12, [
-        w.label,
-        new Box('horizontal', 6, [w.button, w.iconButton, w.toggle, w.check, w.switch]),
-        new Box('horizontal', 6, [w.entry, w.spin, w.dropDown, w.spinner]),
-        w.scale, w.progress, w.list,
-    ], ['margin']);
-    w.status = new StatusPage('Status', 'A description', 'mimetypes/text-x-generic-symbolic.svg');
 
     window.__w = w;
-    new BindingRoot({ gallery: w.box, status: w.status });
+
+    // Named apart from the bindings in each widget's own template, which
+    // Datum would apply to the element the widget is bound to as well.
+    new BindingRoot({
+        heading: w.label, save: w.button, add: w.iconButton, bold: w.toggle,
+        tick: w.check, onOff: w.switch, typing: w.entry, spin: w.spin,
+        dropDown: w.dropDown, busy: w.spinner, scale: w.scale,
+        progress: w.progress, list: w.list,
+    });
 </script>
+<style>
+  .page { display: flex; flex-direction: column; gap: 12px; padding: 12px; }
+  .page > * { display: flex; flex-direction: column; }
+  .page > .controls { flex-direction: row; align-items: center; gap: 6px; }
+</style>
 <body>
-  <div data-bind="gallery"></div>
-  <div data-bind="status"></div>
+  <div class="page">
+    <div data-bind="heading"></div>
+    <div class="controls">
+      <div data-bind="save"></div>
+      <div data-bind="add"></div>
+      <div data-bind="bold"></div>
+      <div data-bind="tick"></div>
+      <div data-bind="onOff"></div>
+    </div>
+    <div class="controls">
+      <div data-bind="typing"></div>
+      <div data-bind="spin"></div>
+      <div data-bind="dropDown"></div>
+      <div data-bind="busy"></div>
+    </div>
+    <div data-bind="scale"></div>
+    <div data-bind="progress"></div>
+    <div data-bind="list"></div>
+  </div>
 </body>

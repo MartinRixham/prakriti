@@ -24,7 +24,7 @@ async function page() {
         win.present();
         await done;
         await waitFor(() => evaluate(view, `!!document.querySelector('.boxed-list .action-row .switch')
-            && !!document.querySelector('.status-page .icon svg')
+            && !!document.querySelector('button.image-button .icon svg')
             && !!document.querySelector('.spin-button button svg')`), 'the widgets to render');
         shared = { win, view };
     }
@@ -51,7 +51,7 @@ test('every widget renders from its template', async () => {
         'button.toggle', '.check-button input[type=checkbox]', 'button.switch[role=switch]',
         'input.entry[type=text]', '.spin-button', 'input.scale[type=range]',
         '.progress-bar[role=progressbar]', '.spinner', '.drop-down select', '.boxed-list.card',
-        '.action-row', '.box.vertical', '.box.horizontal', '.status-page',
+        '.action-row',
     ].map((s) => [s, document.querySelectorAll(s).length]))`);
 
     for (const [selector, count] of Object.entries(counts)) {
@@ -70,7 +70,7 @@ test('clicking a check button\'s label ticks it', async () => {
 
 test('a switch toggles when clicked, and moves its slider', async () => {
     const view = await page();
-    const sw = `document.querySelector('.box button.switch[aria-label=Switch]')`;
+    const sw = `document.querySelector('.controls button.switch[aria-label=Switch]')`;
     await run(view, `${sw}.click()`);
     assert.equal(await evaluate(view, `${sw}.getAttribute('aria-checked')`), 'true');
     assert.deepEqual(await evaluate(view, '__calls'), [['switch', true]]);

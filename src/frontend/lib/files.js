@@ -1,5 +1,4 @@
 export function loadIcon(name) {
-    debugger;
     return app.api.call('icon', name);
 }
 

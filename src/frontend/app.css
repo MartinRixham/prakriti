@@ -1,0 +1,45 @@
+.gallery {
+    display: flex;
+    flex-direction: column;
+    gap: 36px;
+    box-sizing: border-box;
+    max-width: calc(600px + 2 * 12px);
+    margin: 0 auto;
+    padding: 12px 12px 36px;
+}
+
+.gallery .group,
+.gallery .panel {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+.gallery .panel {
+    padding: 12px;
+}
+
+.gallery .group > *,
+.gallery .panel > * {
+    display: flex;
+    flex-direction: column;
+}
+.gallery .panel > .end {
+    align-items: flex-end;
+}
+
+.gallery .line {
+    flex-direction: row;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.gallery .line > * {
+    display: flex;
+    align-items: center;
+}
+.gallery .line.spaced {
+    gap: 18px;
+}
+.gallery .line.end {
+    justify-content: flex-end; gap: 12px;
+}

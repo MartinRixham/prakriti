@@ -12,7 +12,7 @@ import './frontend/lib/drop-down.test.js';
 import './frontend/lib/containers.test.js';
 
 import './frontend/app-header.test.js';
-import './frontend/status-page.test.js';
+import './frontend/gallery.test.js';
 import './frontend/main-menu.test.js';
 
 import './launcher/paths.test.js';

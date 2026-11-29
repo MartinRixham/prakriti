@@ -60,7 +60,7 @@ export class Entry {
             element.disabled = !this.sensitive;
         },
         events: {
-            input(event, element) { this.setText(element.value); },
+            input(_, element) { this.setText(element.value); },
             keydown(event) {
                 if (event.key === 'Enter') {
                     event.preventDefault?.();
