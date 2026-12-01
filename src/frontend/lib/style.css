@@ -509,6 +509,57 @@ button.flat.checked:active { background: color-mix(in srgb, currentColor 16%, tr
 .popover .model-button:active { background: color-mix(in srgb, currentColor 16%, transparent); }
 .popover .model-button:focus-visible { outline-offset: -2px; }
 
+/* ---- Toasts -------------------------------------------------------------
+ * AdwToastOverlay's toast: a pill at the bottom centre of the window, dark
+ * over a light window and light over a dark one. It rises into place, and
+ * only fades in where animations are reduced.
+ */
+
+.toast-overlay {
+    position: fixed;
+    inset: auto 0 0 0;
+    display: flex;
+    justify-content: center;
+    pointer-events: none;
+    z-index: 10;
+}
+.toast-slot { display: flex; max-width: 100%; }
+
+.toast {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    margin: 12px 12px 24px;
+    padding: 6px;
+    border-radius: 9999px;
+    color: #ffffff;
+    background: light-dark(rgb(0 0 6 / 80%), rgb(255 255 255 / 18%));
+    box-shadow: 0 2px 8px 2px rgb(0 0 6 / 7%), 0 0 0 1px rgb(0 0 6 / 3%);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    pointer-events: auto;
+    animation: toast-in 250ms var(--ease);
+}
+.toast > .title {
+    min-width: 0;
+    margin: 0 6px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.toast > .text-button.flat { border-radius: 9999px; padding: 0 17px; }
+
+@keyframes toast-in {
+    from { opacity: 0; transform: translateY(24px) scale(0.9); }
+}
+@keyframes toast-fade-in {
+    from { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .toast { animation-name: toast-fade-in; }
+}
+
 /* ---- High contrast ------------------------------------------------------
  * libadwaita's prefers-contrast: more, for the desktop's High Contrast
  * setting, which the launcher passes on as :root.high-contrast. The colours
@@ -572,3 +623,5 @@ button.flat.checked:active { background: color-mix(in srgb, currentColor 16%, tr
 :root.high-contrast .content::-webkit-scrollbar-thumb { background-color: color-mix(in srgb, currentColor 40%, transparent); }
 :root.high-contrast .content::-webkit-scrollbar-thumb:hover { background-color: color-mix(in srgb, currentColor 60%, transparent); }
 :root.high-contrast .content::-webkit-scrollbar-thumb:active { background-color: currentColor; }
+
+:root.high-contrast .toast { box-shadow: 0 0 0 1px var(--border), 0 2px 8px 2px rgb(0 0 6 / 7%); }

@@ -22,6 +22,11 @@
       buttons, which stay pressed in until you press them again, and the
       round <gui>Star</gui> and <gui>Send</gui> buttons. Hold the pointer
       over a button that shows only an icon to see what it is for.</p>
+      <p>Click <gui style="button">Destructive</gui> to pretend to delete
+      something: a message at the bottom of the window says so, and its
+      <gui style="button">Undo</gui> button brings it back. <gui>Send</gui>
+      says that a message has gone. These messages go by themselves after a
+      few seconds, but stay while the pointer is over them.</p>
     </item>
     <item>
       <title><gui>Printing</gui></title>

@@ -23,6 +23,7 @@ page, and the `onX` callbacks hear of changes the user makes.
 | `Spinner(spinning, size)` | AdwSpinner |
 | `DropDown(items, onSelected, selected, label)` | GtkDropDown |
 | `ListBox(rows, classes)`, `ActionRow(title, subtitle, suffixes, activatable, prefixes)` | GtkListBox (boxed list), AdwActionRow |
+| `ToastOverlay()`, `toasts.addToast(title, buttonLabel, onButtonClicked, timeout, priority, onDismissed)` | AdwToastOverlay, AdwToast |
 
 Every parameter has a default, so trailing ones can be left out. A
 button's `title` is its label, or its tooltip when it has an icon. A
@@ -72,6 +73,29 @@ laid out by `html/gallery.html` and styled by `app.css`.
 symbolic theme, such as `actions/list-add-symbolic.svg`. A ListBox's `rows`
 are an array bound to the page: `push`, `splice` and the rest add and remove
 rows.
+
+### Toasts
+
+A `ToastOverlay` shows toasts at the bottom of the window, one at a time,
+wherever the page binds it. `addToast()` makes a toast and shows it, or
+queues it behind the one on show, and returns it:
+
+```js
+toasts = new ToastOverlay();
+
+deleted() {
+    this.toasts.addToast(_('Item deleted'), _('Undo'), () => this.restore());
+}
+```
+
+As in libadwaita, a toast goes after `timeout` seconds (5 by default; 0
+keeps it until it is dismissed), or when its close button, its own button
+or `toast.dismiss()` takes it away; `toast.restart()` starts its time
+over. Its time stands still while the pointer is over it or the focus is
+in it. A `'high'` `priority` shows it at once, ahead of the toast on
+show, which waits to come back. `onDismissed` runs however the toast goes.
+The overlay is a live region, so screen readers read each toast out. The
+demo's Destructive and Send buttons show toasts.
 
 ## Desktop style
 

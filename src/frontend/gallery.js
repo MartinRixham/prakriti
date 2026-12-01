@@ -11,12 +11,17 @@ import { Spinner } from './lib/spinner.js';
 import { DropDown } from './lib/drop-down.js';
 import { ListBox } from './lib/list-box.js';
 import { ActionRow } from './lib/action-row.js';
+import { ToastOverlay } from './lib/toast-overlay.js';
 import { loadTemplate, localise as _ } from './lib/files.js';
 
 // The demo's page: each of the lib's widgets, in groups down a column, as
 // in a libadwaita preferences page. html/gallery.html lays them out, and
 // app.css styles it.
 export class Gallery {
+
+    // Toasts, at the bottom of the window, for the buttons below.
+
+    toasts = new ToastOverlay();
 
     // Buttons
 
@@ -28,7 +33,7 @@ export class Gallery {
 
     suggested = new Button(_("Suggested"), "", () => { }, ["suggested-action"]);
 
-    destructive = new Button(_("Destructive"), "", () => { }, ["destructive-action"]);
+    destructive = new Button(_("Destructive"), "", () => this.delete(), ["destructive-action"]);
 
     bold = new ToggleButton(_("Bold"), "actions/format-text-bold-symbolic.svg", () => { }, true, ["flat"]);
 
@@ -38,7 +43,9 @@ export class Gallery {
 
     star = new Button(_("Star"), "status/starred-symbolic.svg", () => { }, ["circular"]);
 
-    send = new Button(_("Send"), "actions/mail-send-symbolic.svg", () => { }, ["circular", "suggested-action"]);
+    send = new Button(_("Send"), "actions/mail-send-symbolic.svg", () => {
+        this.toasts.addToast(_("Message sent"));
+    }, ["circular", "suggested-action"]);
 
     // Printing
 
@@ -110,6 +117,13 @@ export class Gallery {
         ]);
 
         this.signIn.sensitive = false;
+    }
+
+    // Pretends to delete something, with a toast to undo it from.
+    delete() {
+        this.toasts.addToast(_("Item deleted"), _("Undo"), () => {
+            this.toasts.addToast(_("Item restored"));
+        });
     }
 
     // Prints for a moment, and then, if Notify When Done is on, says so in

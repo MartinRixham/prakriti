@@ -95,3 +95,25 @@ test('Printing with Notify When Done off sends no notification', async () => {
 
     assert.deepEqual(app.notifications.sent, []);
 });
+
+test('Send shows a toast that the message has gone', async () => {
+    const gallery = new Gallery();
+
+    gallery.send.activate();
+
+    assert.deepEqual(gallery.toasts.shown.map((toast) => toast.title), ['Message sent']);
+    gallery.toasts.dismissAll();
+});
+
+test('Deleting shows a toast whose Undo restores the item', async () => {
+    const gallery = new Gallery();
+
+    gallery.destructive.activate();
+    const [deleted] = gallery.toasts.shown;
+    assert.equal(deleted.title, 'Item deleted');
+    assert.equal(deleted.buttonLabel, 'Undo');
+
+    deleted.activate();
+    assert.deepEqual(gallery.toasts.shown.map((toast) => toast.title), ['Item restored']);
+    gallery.toasts.dismissAll();
+});

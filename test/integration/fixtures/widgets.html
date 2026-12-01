@@ -34,6 +34,7 @@
     import { DropDown } from './lib/drop-down.js';
     import { ListBox } from './lib/list-box.js';
     import { ActionRow } from './lib/action-row.js';
+    import { ToastOverlay } from './lib/toast-overlay.js';
 
     const call = (name) => (...args) => __calls.push([name, ...args]);
 
@@ -51,6 +52,7 @@
         spinner: new Spinner(),
         dropDown: new DropDown(['Small', 'Medium', 'Large'], call('dropDown'), 1),
         rowSwitch: new Switch('Row switch'),
+        toasts: new ToastOverlay(),
     };
 
     w.row = new ActionRow('Wi-Fi', 'Connected', [w.rowSwitch], w.rowSwitch);
@@ -65,7 +67,7 @@
         heading: w.label, save: w.button, add: w.iconButton, bold: w.toggle,
         tick: w.check, onOff: w.switch, typing: w.entry, spin: w.spin,
         dropDown: w.dropDown, busy: w.spinner, scale: w.scale,
-        progress: w.progress, list: w.list,
+        progress: w.progress, list: w.list, toasts: w.toasts,
     });
 </script>
 <style>
@@ -93,4 +95,5 @@
     <div data-bind="progress"></div>
     <div data-bind="list"></div>
   </div>
+  <div data-bind="toasts"></div>
 </body>

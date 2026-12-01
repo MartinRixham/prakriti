@@ -11,6 +11,7 @@ import './frontend/lib/spin-button.test.js';
 import './frontend/lib/scale.test.js';
 import './frontend/lib/drop-down.test.js';
 import './frontend/lib/containers.test.js';
+import './frontend/lib/toast.test.js';
 
 import './frontend/app-header.test.js';
 import './frontend/gallery.test.js';

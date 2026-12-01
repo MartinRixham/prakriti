@@ -7,3 +7,4 @@ src/frontend/main-menu.js
 src/frontend/lib/menu-button.js
 src/frontend/lib/spin-button.js
 src/frontend/lib/spinner.js
+src/frontend/lib/toast.js

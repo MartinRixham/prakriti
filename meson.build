@@ -85,7 +85,7 @@ test_stage = custom_target('test-stage',
 unit_suites = [
   'frontend/window', 'frontend/close', 'frontend/minimize', 'frontend/maximize',
   'frontend/button', 'frontend/fonts', 'frontend/toggles', 'frontend/entry', 'frontend/spin-button',
-  'frontend/scale', 'frontend/progress-bar', 'frontend/drop-down', 'frontend/containers',
+  'frontend/scale', 'frontend/progress-bar', 'frontend/drop-down', 'frontend/containers', 'frontend/toast',
   'frontend/app-header', 'frontend/main-menu', 'frontend/gallery',
   'launcher/paths', 'launcher/colour', 'launcher/desktop',
   'launcher/window-controller', 'launcher/popup-session', 'launcher/popups',

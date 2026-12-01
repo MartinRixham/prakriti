@@ -158,3 +158,57 @@ test('high contrast outlines entries and cards, and strengthens dimmed text', as
         await run(view, `document.documentElement.classList.remove('high-contrast')`);
     }
 });
+
+// ---- toasts ----------------------------------------------------------------
+
+// Adds a toast from the page's script, and waits for it to render.
+async function addToast(view, args) {
+    await run(view, `__toast = __w.toasts.addToast(...${JSON.stringify(args)}, () => __calls.push(['undo']));`);
+    await waitFor(() => evaluate(view, `!!document.querySelector('.toast button.image-button svg')`), 'the toast to render');
+}
+
+test('a toast shows its title and button at the bottom of the window', async () => {
+    const view = await page();
+    await addToast(view, ['Item deleted', 'Undo']);
+
+    const toast = await evaluate(view, `(() => {
+        const toast = document.querySelector('.toast');
+        // Where it ends up, once it has risen into place.
+        for (const animation of toast.getAnimations()) animation.finish();
+        const rect = toast.getBoundingClientRect();
+        return {
+            title: toast.querySelector('.title').textContent,
+            button: toast.querySelector('.text-button').textContent,
+            close: toast.querySelector('.image-button').getAttribute('aria-label'),
+            live: toast.closest('[aria-live]')?.getAttribute('role'),
+            gap: Math.round(innerHeight - rect.bottom),
+            centred: Math.abs((rect.left + rect.right) / 2 - innerWidth / 2) < 2,
+        };
+    })()`);
+
+    assert.deepEqual(toast, { title: 'Item deleted', button: 'Undo', close: 'Dismiss', live: 'status', gap: 24, centred: true });
+    await run(view, '__toast.dismiss()');
+});
+
+test('clicking a toast\'s button runs it and takes the toast away', async () => {
+    const view = await page();
+    await addToast(view, ['Item deleted', 'Undo']);
+
+    await run(view, `document.querySelector('.toast .text-button').click()`);
+    await settle(view);
+
+    assert.deepEqual(await evaluate(view, '__calls'), [['undo']]);
+    assert.equal(await evaluate(view, `document.querySelectorAll('.toast').length`), 0);
+});
+
+test('a toast\'s close button takes it away, and the next one shows', async () => {
+    const view = await page();
+    await addToast(view, ['First', '']);
+    await run(view, `__w.toasts.addToast('Second')`);
+
+    await run(view, `document.querySelector('.toast .image-button').click()`);
+    await waitFor(() => evaluate(view, `document.querySelector('.toast .title')?.textContent === 'Second'`), 'the next toast');
+
+    assert.equal(await evaluate(view, `getComputedStyle(document.querySelector('.toast .text-button')).display`), 'none');
+    await run(view, `__w.toasts.dismissAll()`);
+});

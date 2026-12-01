@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: org.example.App\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 18:08+0000\n"
+"POT-Creation-Date: 2026-11-29 22:25+0000\n"
 "Language-Team: German\n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
@@ -42,152 +42,168 @@ msgid "New"
 msgstr "Neu"
 
 #. Buttons
-#: src/frontend/gallery.js:23
+#: src/frontend/gallery.js:28
 msgid "Buttons"
 msgstr "Knöpfe"
 
-#: src/frontend/gallery.js:25
+#: src/frontend/gallery.js:30
 msgid "Regular"
 msgstr "Normal"
 
-#: src/frontend/gallery.js:27
+#: src/frontend/gallery.js:32
 msgid "Flat"
 msgstr "Flach"
 
-#: src/frontend/gallery.js:29
+#: src/frontend/gallery.js:34
 msgid "Suggested"
 msgstr "Empfohlen"
 
-#: src/frontend/gallery.js:31
+#: src/frontend/gallery.js:36
 msgid "Destructive"
 msgstr "Destruktiv"
 
-#: src/frontend/gallery.js:33
+#: src/frontend/gallery.js:38
 msgid "Bold"
 msgstr "Fett"
 
-#: src/frontend/gallery.js:35
+#: src/frontend/gallery.js:40
 msgid "Italic"
 msgstr "Kursiv"
 
-#: src/frontend/gallery.js:37
+#: src/frontend/gallery.js:42
 msgid "Underline"
 msgstr "Unterstrichen"
 
-#: src/frontend/gallery.js:39
+#: src/frontend/gallery.js:44
 msgid "Star"
 msgstr "Markieren"
 
-#: src/frontend/gallery.js:41
+#: src/frontend/gallery.js:46
 msgid "Send"
 msgstr "Senden"
 
+#: src/frontend/gallery.js:47
+msgid "Message sent"
+msgstr ""
+
 #. Printing
-#: src/frontend/gallery.js:45
+#: src/frontend/gallery.js:52
 msgid "Printing"
 msgstr "Drucken"
 
-#: src/frontend/gallery.js:49 src/frontend/gallery.js:109
+#: src/frontend/gallery.js:56 src/frontend/gallery.js:116
 msgid "Notify When Done"
 msgstr "Benachrichtigen, wenn fertig"
 
-#: src/frontend/gallery.js:51
+#: src/frontend/gallery.js:58
 #, fuzzy
 msgid "Not printed"
 msgstr "Nicht angemeldet"
 
-#: src/frontend/gallery.js:55
+#: src/frontend/gallery.js:62
 #, fuzzy
 msgid "Print"
 msgstr "Drucken"
 
 #. Account
-#: src/frontend/gallery.js:59
+#: src/frontend/gallery.js:66
 msgid "Account"
 msgstr "Konto"
 
-#: src/frontend/gallery.js:61 src/frontend/gallery.js:63
+#: src/frontend/gallery.js:68 src/frontend/gallery.js:70
 msgid "Name"
 msgstr "Name"
 
-#: src/frontend/gallery.js:65
+#: src/frontend/gallery.js:72
 msgid "Password"
 msgstr "Passwort"
 
-#: src/frontend/gallery.js:67
+#: src/frontend/gallery.js:74
 msgid "Remember me"
 msgstr "Angemeldet bleiben"
 
-#: src/frontend/gallery.js:69
+#: src/frontend/gallery.js:76
 msgid "Not signed in"
 msgstr "Nicht angemeldet"
 
-#: src/frontend/gallery.js:73
+#: src/frontend/gallery.js:80
 msgid "Sign In"
 msgstr "Anmelden"
 
-#: src/frontend/gallery.js:76
+#: src/frontend/gallery.js:83
 msgid "Signing in…"
 msgstr "Anmelden …"
 
-#: src/frontend/gallery.js:81
+#: src/frontend/gallery.js:88
 msgid "Signed in"
 msgstr "Angemeldet"
 
 #. Progress
-#: src/frontend/gallery.js:87 src/frontend/gallery.js:89
-#: src/frontend/gallery.js:96
+#: src/frontend/gallery.js:94 src/frontend/gallery.js:96
+#: src/frontend/gallery.js:103
 msgid "Progress"
 msgstr "Fortschritt"
 
-#: src/frontend/gallery.js:102 src/frontend/gallery.js:103
+#: src/frontend/gallery.js:109 src/frontend/gallery.js:110
 msgid "Paper Size"
 msgstr "Papierformat"
 
-#: src/frontend/gallery.js:103
+#: src/frontend/gallery.js:110
 msgid "Letter"
 msgstr "Letter"
 
-#: src/frontend/gallery.js:103
+#: src/frontend/gallery.js:110
 msgid "Legal"
 msgstr "Legal"
 
-#: src/frontend/gallery.js:105 src/frontend/gallery.js:106
+#: src/frontend/gallery.js:112 src/frontend/gallery.js:113
 msgid "Copies"
 msgstr "Kopien"
 
-#: src/frontend/gallery.js:108
+#: src/frontend/gallery.js:115
 msgid "Print Both Sides"
 msgstr "Beidseitig drucken"
 
-#: src/frontend/gallery.js:109
+#: src/frontend/gallery.js:116
 msgid "Show a notification when the job has printed"
 msgstr "Eine Benachrichtigung anzeigen, wenn der Auftrag gedruckt ist"
 
-#: src/frontend/gallery.js:120
+#: src/frontend/gallery.js:124
+msgid "Item deleted"
+msgstr ""
+
+#: src/frontend/gallery.js:124
+msgid "Undo"
+msgstr ""
+
+#: src/frontend/gallery.js:125
+msgid "Item restored"
+msgstr ""
+
+#: src/frontend/gallery.js:134
 #, fuzzy
 msgid "Printing…"
 msgstr "Drucken"
 
-#: src/frontend/gallery.js:128
+#: src/frontend/gallery.js:142
 #, fuzzy
 msgid "Printed"
 msgstr "Drucken"
 
-#: src/frontend/gallery.js:133
+#: src/frontend/gallery.js:146
 msgid "Document Printed"
 msgstr ""
 
-#: src/frontend/gallery.js:134
+#: src/frontend/gallery.js:147
 msgid "Your document has finished printing"
 msgstr ""
 
-#: src/frontend/gallery.js:136
+#: src/frontend/gallery.js:149
 #, fuzzy
 msgid "Print Again"
 msgstr "Drucken"
 
-#: src/frontend/gallery.js:137
+#: src/frontend/gallery.js:150
 msgid "Printed, and seen"
 msgstr ""
 
@@ -226,3 +242,7 @@ msgstr "Erhöhen"
 #: src/frontend/lib/spinner.js:22
 msgid "Loading"
 msgstr "Wird geladen"
+
+#: src/frontend/lib/toast.js:99
+msgid "Dismiss"
+msgstr ""
