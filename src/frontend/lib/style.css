@@ -33,6 +33,10 @@
     --ease: cubic-bezier(0.25, 0.46, 0.45, 0.94);
 }
 
+/* Datum's `visible` sets the hidden attribute, which any `display` below
+ * would otherwise override. */
+[hidden] { display: none !important; }
+
 html, body {
     height: 100%;
     margin: 0;
