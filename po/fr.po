@@ -33,11 +33,11 @@ msgstr ""
 "suivent le style clair ou sombre du bureau, sa couleur d’accentuation et ses "
 "boutons de fenêtre."
 
-#: data/org.example.App.metainfo.xml.in:40
+#: data/org.example.App.metainfo.xml.in:40 data/org.example.App.metainfo.xml.in:45
 msgid "A maintenance release, with no changes to the app."
 msgstr "Une version de maintenance, sans changement dans l’application."
 
-#: data/org.example.App.metainfo.xml.in:45
+#: data/org.example.App.metainfo.xml.in:50
 msgid "The first release."
 msgstr "La première version."
 
