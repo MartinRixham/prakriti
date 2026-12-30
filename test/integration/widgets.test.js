@@ -39,6 +39,11 @@ afterAll(() => {
     shared = null;
 });
 
+// JS that ends the transitions of what `element` is in the page. They advance
+// only as the view draws frames, which a busy headless mutter may not ask for.
+const finishTransitions = (element) =>
+    `for (const animation of ${element}.getAnimations()) animation.finish();`;
+
 // Runs `js` in the page, then lets Datum's updates land.
 async function run(view, js) {
     await evaluate(view, `(() => { ${js} })()`);
@@ -74,16 +79,21 @@ test('a switch toggles when clicked, and moves its slider', async () => {
     await run(view, `${sw}.click()`);
     assert.equal(await evaluate(view, `${sw}.getAttribute('aria-checked')`), 'true');
     assert.deepEqual(await evaluate(view, '__calls'), [['switch', true]]);
-    await waitFor(() => evaluate(view,
-        `getComputedStyle(${sw}.querySelector('.slider')).transform !== 'none'`), 'the slider to move');
+    await waitFor(() => evaluate(view, `(() => {
+        const slider = ${sw}.querySelector('.slider');
+        ${finishTransitions('slider')}
+        return getComputedStyle(slider).transform !== 'none';
+    })()`), 'the slider to move');
     await run(view, `__w.switch.setActive(false)`);
 });
 
 test('a progress bar fills to its fraction', async () => {
     const view = await page();
     const width = () => evaluate(view, `(() => {
-        const trough = document.querySelector('.progress-bar .trough').getBoundingClientRect().width;
-        return Math.round(document.querySelector('.progress-bar .progress').getBoundingClientRect().width / trough * 100);
+        const trough = document.querySelector('.progress-bar .trough');
+        const progress = trough.querySelector('.progress');
+        ${finishTransitions('progress')}
+        return Math.round(progress.getBoundingClientRect().width / trough.getBoundingClientRect().width * 100);
     })()`);
     await waitFor(async () => await width() === 40, 'the bar to show 40%');
     await run(view, `__w.progress.fraction = 0.9`);
