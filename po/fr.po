@@ -34,6 +34,10 @@ msgstr ""
 "boutons de fenêtre."
 
 #: data/org.example.App.metainfo.xml.in:40
+msgid "A maintenance release, with no changes to the app."
+msgstr "Une version de maintenance, sans changement dans l’application."
+
+#: data/org.example.App.metainfo.xml.in:45
 msgid "The first release."
 msgstr "La première version."
 

@@ -94,7 +94,7 @@ test('the demo\'s metainfo is what the about dialog shows', () => {
     const programDir = Gio.File.new_for_uri(import.meta.url).get_parent().resolve_relative_path('../../src');
     const info = readMetainfo('org.example.App', programDir, ['C']);
     assert.equal(info.name, 'App');
-    assert.equal(info.version, '0.1.0');
+    assert.equal(info.version, '0.1.1');
     assert.equal(info.license, 'LGPL-2.1-or-later');
     assert.equal(info.urls.homepage, 'https://github.com/MartinRixham/prakriti');
 });
