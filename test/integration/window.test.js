@@ -146,6 +146,14 @@ test('the page gets the desktop style once it asks, and again when it changes', 
     });
 });
 
+test('the view\'s background is opaque, and the page\'s own in each theme', async () => {
+    const { view, desktop } = await openWindow();
+    for (const [dark, colour] of [[false, 'rgb(250,250,251)'], [true, 'rgb(34,34,38)']]) {
+        desktop.change({ dark });
+        assert.equal(view.get_background_color().to_string(), colour);
+    }
+});
+
 test('the page opens a popup on its view', async () => {
     const { view } = await openWindow();
     await evaluate(view, `window.webkit.messageHandlers.appPopup.postMessage({

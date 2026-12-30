@@ -2,6 +2,9 @@ import { notificationSpec } from './notifications.js';
 
 export const WIN_ID = 'main';
 
+// --window-bg in lib/style.css.
+export const WINDOW_BACKGROUND = { light: '#fafafb', dark: '#222226' };
+
 export const FOCUS_LOSS_GRACE_MILLISECONDS = 100;
 
 function emitScript(name, detail) {
@@ -39,6 +42,7 @@ export class WindowController {
         this.#desktop = desktop;
         desktop.onChange(() => this.desktopChanged());
         this.#zoomOutTextScale();
+        this.#matchBackground();
     }
 
     call(method, args) {
@@ -151,6 +155,7 @@ export class WindowController {
 
     desktopChanged() {
         this.#zoomOutTextScale();
+        this.#matchBackground();
         this.#host.runScript(emitScript('theme', { dark: this.#desktop.dark() }));
         this.#sendDesktopStyle();
     }
@@ -160,6 +165,13 @@ export class WindowController {
     // scaled, enlarge its text alone.
     #zoomOutTextScale() {
         this.#host.setZoom(1 / this.#desktop.textScale());
+    }
+
+    // The view's own background, behind the page's. It is opaque from the
+    // start: drawing without a GPU, WebKit loses what it has painted of a
+    // view that began transparent, and shows only what it paints next.
+    #matchBackground() {
+        this.#host.setBackground(WINDOW_BACKGROUND[this.#desktop.dark() ? 'dark' : 'light']);
     }
 
     #sendDesktopStyle() {

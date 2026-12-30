@@ -1,6 +1,6 @@
 import { assert, suite, test } from '../harness.js';
 import { Page } from '../page.js';
-import { FOCUS_LOSS_GRACE_MILLISECONDS, WIN_ID, WindowController } from '../../src/launcher/window-controller.js';
+import { FOCUS_LOSS_GRACE_MILLISECONDS, WIN_ID, WINDOW_BACKGROUND, WindowController } from '../../src/launcher/window-controller.js';
 
 suite('launcher/window-controller');
 
@@ -26,6 +26,8 @@ function fakeHost(initial = {}) {
         closePopups() { host.calls.push('closePopups'); },
         zooms: [],
         setZoom(zoom) { host.zooms.push(zoom); },
+        backgrounds: [],
+        setBackground(colour) { host.backgrounds.push(colour); },
         actions: new Map(),
         addAction(name, accels, activated) {
             host.calls.push(['addAction', name, accels]);
@@ -383,6 +385,13 @@ test('the view zooms out by the text scale at once, and again when it changes', 
     assert.deepEqual(host.zooms, [0.8]);
     desktop.change({ textScale: 1 });
     assert.deepEqual(host.zooms, [0.8, 1]);
+});
+
+test('the view has the theme\'s background at once, and again when it changes', () => {
+    const { host, desktop } = setup();
+    assert.deepEqual(host.backgrounds, [WINDOW_BACKGROUND.light]);
+    desktop.change({ dark: true });
+    assert.deepEqual(host.backgrounds, [WINDOW_BACKGROUND.light, WINDOW_BACKGROUND.dark]);
 });
 
 test('the desktop style comes as a plain Event', () => {

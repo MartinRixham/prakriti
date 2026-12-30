@@ -22,6 +22,13 @@ export function makeTransparent(view) {
     view.set_background_color(new Gdk.RGBA({ red: 0, green: 0, blue: 0, alpha: 0 }));
 }
 
+// `colour` is opaque, as CSS writes it: '#fafafb'.
+export function setBackground(view, colour) {
+    const rgba = new Gdk.RGBA();
+    rgba.parse(colour);
+    view.set_background_color(rgba);
+}
+
 export function makeContentManager(script) {
     const contentManager = new WebKit.UserContentManager();
     contentManager.add_script(new WebKit.UserScript(script,
