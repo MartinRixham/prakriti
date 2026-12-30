@@ -73,7 +73,7 @@ jobs:
       contents: write
     steps:
       - name: Install dependencies
-        run: dnf install -y --setopt=install_weak_deps=False gjs meson ninja-build gettext webkitgtk6.0 git gh
+        run: dnf install -y --setopt=install_weak_deps=False gjs meson ninja-build gettext itstool webkitgtk6.0 git gh
       - uses: actions/checkout@v4
       - name: Check the tag matches the meson version
         run: |
