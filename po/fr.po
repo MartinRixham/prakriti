@@ -33,11 +33,20 @@ msgstr ""
 "suivent le style clair ou sombre du bureau, sa couleur d’accentuation et ses "
 "boutons de fenêtre."
 
-#: data/org.example.App.metainfo.xml.in:40 data/org.example.App.metainfo.xml.in:45
+#: data/org.example.App.metainfo.xml.in:40
+msgid ""
+"Toasts are easier to read, the header bar's widgets are evenly spaced, and "
+"the context menu offers only text actions."
+msgstr ""
+"Les toasts sont plus lisibles, les widgets de la barre d’en-tête sont "
+"espacés régulièrement et le menu contextuel ne propose que des actions sur "
+"le texte."
+
+#: data/org.example.App.metainfo.xml.in:45 data/org.example.App.metainfo.xml.in:50
 msgid "A maintenance release, with no changes to the app."
 msgstr "Une version de maintenance, sans changement dans l’application."
 
-#: data/org.example.App.metainfo.xml.in:50
+#: data/org.example.App.metainfo.xml.in:55
 msgid "The first release."
 msgstr "La première version."
 

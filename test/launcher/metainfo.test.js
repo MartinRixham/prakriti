@@ -91,7 +91,7 @@ describe('launcher/metainfo', () => {
         const programDir = Gio.File.new_for_uri(import.meta.url).get_parent().resolve_relative_path('../../src');
         const info = readMetainfo('org.example.App', programDir, ['C']);
         expect(info.name).toBe('App');
-        expect(info.version).toBe('0.1.2');
+        expect(info.version).toBe('0.1.3');
         expect(info.license).toBe('LGPL-2.1-or-later');
         expect(info.urls.homepage).toBe('https://github.com/MartinRixham/prakriti');
     });

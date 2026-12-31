@@ -33,11 +33,17 @@ msgid ""
 "light or dark style, accent colour and window buttons."
 msgstr ""
 
-#: data/org.example.App.metainfo.xml.in:40 data/org.example.App.metainfo.xml.in:45
+#: data/org.example.App.metainfo.xml.in:40
+msgid ""
+"Toasts are easier to read, the header bar's widgets are evenly spaced, and "
+"the context menu offers only text actions."
+msgstr ""
+
+#: data/org.example.App.metainfo.xml.in:45 data/org.example.App.metainfo.xml.in:50
 msgid "A maintenance release, with no changes to the app."
 msgstr ""
 
-#: data/org.example.App.metainfo.xml.in:50
+#: data/org.example.App.metainfo.xml.in:55
 msgid "The first release."
 msgstr ""
 
