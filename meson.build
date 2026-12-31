@@ -79,39 +79,56 @@ test_stage = custom_target('test-stage',
   build_always_stale: true,
 )
 
-# One test per suite, so that meson (and GNOME Builder) list them apart.
-# Each runs test/run.js with its suite name as the filter; the trailing
-# ': ' keeps 'launcher/popup' from matching 'launcher/popup-session'.
-unit_suites = [
-  'frontend/window', 'frontend/close', 'frontend/minimize', 'frontend/maximize',
-  'frontend/button', 'frontend/fonts', 'frontend/toggles', 'frontend/entry', 'frontend/spin-button',
-  'frontend/scale', 'frontend/progress-bar', 'frontend/drop-down', 'frontend/containers', 'frontend/toast',
-  'frontend/app-header', 'frontend/main-menu', 'frontend/gallery',
-  'launcher/paths', 'launcher/colour', 'launcher/desktop',
-  'launcher/window-controller', 'launcher/popup-session', 'launcher/popups',
-  'launcher/bridge', 'launcher/messaging', 'launcher/webview',
-  'launcher/icons', 'launcher/strings', 'launcher/metainfo',
-  'launcher/window-state', 'launcher/help', 'launcher/notifications',
+# The Jasmine runner from GJS's installed tests (Fedora's gjs-tests, and in
+# the GNOME SDK). It takes one file, so each is a test of its own, which
+# meson and GNOME Builder list apart. It exits with 0 even when a test
+# fails: only the TAP it prints tells. The tests are skipped without it,
+# unless -Dintegration_tests=enabled makes that an error.
+minijasmine = find_program('minijasmine',
+  dirs: ['/usr/libexec/installed-tests/gjs'],
+  required: get_option('integration_tests').enabled(),
+)
+
+# minijasmine turns GJS's debug log on; no topics keeps it quiet.
+minijasmine_env = ['GJS_DEBUG_TOPICS=']
+
+unit_tests = [
+  'frontend/lib/window', 'frontend/lib/close', 'frontend/lib/minimize', 'frontend/lib/maximize',
+  'frontend/lib/button', 'frontend/lib/fonts', 'frontend/lib/toggles', 'frontend/lib/entry',
+  'frontend/lib/spin-button', 'frontend/lib/scale', 'frontend/lib/progress-bar',
+  'frontend/lib/drop-down', 'frontend/lib/containers', 'frontend/lib/toast',
+  'frontend/app-header', 'frontend/main-menu', 'frontend/gallery', 'launcher/paths',
+  'launcher/colour', 'launcher/desktop', 'launcher/window-controller', 'launcher/popup-session',
+  'launcher/popups', 'launcher/bridge', 'launcher/messaging', 'launcher/webview',
+  'launcher/icons', 'launcher/strings', 'launcher/metainfo', 'launcher/window-state',
+  'launcher/help', 'launcher/notifications',
 ]
-foreach name : unit_suites
-  test(name, gjs,
-    args: ['-m', meson.current_build_dir() / 'test-stage/test/run.js', name + ': '],
-    depends: test_stage,
-    protocol: 'tap',
-    suite: 'unit',
-    workdir: meson.current_build_dir(),
-  )
-endforeach
+if minijasmine.found()
+  foreach name : unit_tests
+    test(name, minijasmine,
+      args: [meson.current_build_dir() / 'test-stage/test' / name + '.test.js', '-m'],
+      env: minijasmine_env,
+      depends: test_stage,
+      protocol: 'tap',
+      suite: 'unit',
+      workdir: meson.current_build_dir(),
+    )
+  endforeach
+endif
 
 # GTK and WebKit for real, in a headless mutter. By default they are
 # skipped without one; -Dintegration_tests=enabled makes that an error.
+# Each needs a process of its own: on a bus without xdg-desktop-portal, as
+# run.sh's is, only the first web view in a process is given a viewport.
+# Later ones lay out at 0x0, which fails any test that measures the page.
 mutter = find_program('mutter', required: get_option('integration_tests'))
 dbus_run_session = find_program('dbus-run-session', required: get_option('integration_tests'))
-if mutter.found() and dbus_run_session.found()
+if minijasmine.found() and mutter.found() and dbus_run_session.found()
   foreach name : ['integration/window', 'integration/popup', 'integration/widgets']
     test(name, find_program('sh'),
       args: [files('test/integration/run.sh'),
-        gjs, '-m', meson.current_build_dir() / 'test-stage/test/integration/run.js', name + ': '],
+        minijasmine, meson.current_build_dir() / 'test-stage/test' / name + '.test.js', '-m'],
+      env: minijasmine_env,
       depends: test_stage,
       protocol: 'tap',
       suite: 'integration',

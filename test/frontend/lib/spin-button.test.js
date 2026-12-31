@@ -1,95 +1,94 @@
-import { assert, suite, test } from '../../harness.js';
 import { SpinButton } from '../../../src/frontend/lib/spin-button.js';
 import { FakeElement } from './fake-element.js';
 
-suite('frontend/spin-button');
+describe('frontend/lib/spin-button', () => {
+    it('The buttons step the value up and down', async () => {
+        const changes = [];
+        const spin = new SpinButton(0, 100, 2, (v) => changes.push(v), 5);
 
-test('The buttons step the value up and down', async () => {
-    const changes = [];
-    const spin = new SpinButton(0, 100, 2, (v) => changes.push(v), 5);
+        spin.increment().click();
+        spin.increment().click();
+        spin.decrement().click();
 
-    spin.increment().click();
-    spin.increment().click();
-    spin.decrement().click();
+        expect(spin.value).toBe(7);
+        expect(changes).toEqual([7, 9, 7]);
+    });
 
-    assert.equal(spin.value, 7);
-    assert.deepEqual(changes, [7, 9, 7]);
-});
+    it('The value stays between min and max', async () => {
+        const spin = new SpinButton(0, 10, 1, () => { }, 50);
 
-test('The value stays between min and max', async () => {
-    const spin = new SpinButton(0, 10, 1, () => { }, 50);
+        expect(spin.value).toBe(10);
+        spin.spin(3);
+        expect(spin.value).toBe(10);
+        spin.spin(-10);
+        expect(spin.value).toBe(0);
+    });
 
-    assert.equal(spin.value, 10);
-    spin.spin(3);
-    assert.equal(spin.value, 10);
-    spin.spin(-10);
-    assert.equal(spin.value, 0);
-});
+    it('A button is insensitive at its end of the range', async () => {
+        const spin = new SpinButton(0, 1);
+        const down = new FakeElement(), up = new FakeElement();
 
-test('A button is insensitive at its end of the range', async () => {
-    const spin = new SpinButton(0, 1);
-    const down = new FakeElement(), up = new FakeElement();
+        spin.decrement().update(down);
+        spin.increment().update(up);
+        expect(down.disabled).toBeTruthy();
+        expect(up.disabled).toBeFalsy();
 
-    spin.decrement().update(down);
-    spin.increment().update(up);
-    assert.ok(down.disabled);
-    assert.ok(!up.disabled);
+        spin.spin(1);
+        spin.decrement().update(down);
+        spin.increment().update(up);
+        expect(down.disabled).toBeFalsy();
+        expect(up.disabled).toBeTruthy();
+    });
 
-    spin.spin(1);
-    spin.decrement().update(down);
-    spin.increment().update(up);
-    assert.ok(!down.disabled);
-    assert.ok(up.disabled);
-});
+    it('A typed number is taken; anything else puts back the value', async () => {
+        const spin = new SpinButton(0, 10, 1, () => { }, 1, 1);
+        const element = new FakeElement();
 
-test('A typed number is taken; anything else puts back the value', async () => {
-    const spin = new SpinButton(0, 10, 1, () => { }, 1, 1);
-    const element = new FakeElement();
+        element.value = ' 2,5 ';
+        spin.entry().events.change({}, element);
+        expect(spin.value).toBe(2.5);
+        expect(element.value).toBe('2.5');
 
-    element.value = ' 2,5 ';
-    spin.entry().events.change({}, element);
-    assert.equal(spin.value, 2.5);
-    assert.equal(element.value, '2.5');
+        element.value = 'lots';
+        spin.entry().events.change({}, element);
+        expect(spin.value).toBe(2.5);
+        expect(element.value).toBe('2.5');
+    });
 
-    element.value = 'lots';
-    spin.entry().events.change({}, element);
-    assert.equal(spin.value, 2.5);
-    assert.equal(element.value, '2.5');
-});
+    it('Shows the value with its digits and says it to assistive technology', async () => {
+        const spin = new SpinButton(1, 9, 1, () => { }, 3, 2);
+        const element = new FakeElement();
 
-test('Shows the value with its digits and says it to assistive technology', async () => {
-    const spin = new SpinButton(1, 9, 1, () => { }, 3, 2);
-    const element = new FakeElement();
+        spin.entry().init(element);
+        spin.entry().update(element);
 
-    spin.entry().init(element);
-    spin.entry().update(element);
+        expect(element.value).toBe('3.00');
+        expect(element.attributes.role).toBe('spinbutton');
+        expect(element.attributes['aria-valuenow']).toBe('3');
+        expect(element.attributes['aria-valuemin']).toBe('1');
+        expect(element.attributes['aria-valuemax']).toBe('9');
+    });
 
-    assert.equal(element.value, '3.00');
-    assert.equal(element.attributes.role, 'spinbutton');
-    assert.equal(element.attributes['aria-valuenow'], '3');
-    assert.equal(element.attributes['aria-valuemin'], '1');
-    assert.equal(element.attributes['aria-valuemax'], '9');
-});
+    it('The arrow keys step, and Page Up and Down step by ten', async () => {
+        const spin = new SpinButton(0, 100, 1, () => { }, 50);
+        let prevented = 0;
+        const key = (key) => ({ key, preventDefault: () => prevented++ });
 
-test('The arrow keys step, and Page Up and Down step by ten', async () => {
-    const spin = new SpinButton(0, 100, 1, () => { }, 50);
-    let prevented = 0;
-    const key = (key) => ({ key, preventDefault: () => prevented++ });
+        spin.entry().events.keydown(key('ArrowUp'));
+        spin.entry().events.keydown(key('PageDown'));
+        spin.entry().events.keydown(key('x'));
 
-    spin.entry().events.keydown(key('ArrowUp'));
-    spin.entry().events.keydown(key('PageDown'));
-    spin.entry().events.keydown(key('x'));
+        expect(spin.value).toBe(41);
+        expect(prevented).toBe(2);
+    });
 
-    assert.equal(spin.value, 41);
-    assert.equal(prevented, 2);
-});
+    it('Rounds to its digits, so steps of 0.1 add up', async () => {
+        const spin = new SpinButton(0, 100, 0.1, () => { }, 0, 1);
 
-test('Rounds to its digits, so steps of 0.1 add up', async () => {
-    const spin = new SpinButton(0, 100, 0.1, () => { }, 0, 1);
+        spin.spin(1);
+        spin.spin(1);
+        spin.spin(1);
 
-    spin.spin(1);
-    spin.spin(1);
-    spin.spin(1);
-
-    assert.equal(spin.value, 0.3);
+        expect(spin.value).toBe(0.3);
+    });
 });

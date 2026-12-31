@@ -1,7 +1,7 @@
 #!/bin/sh
 # Runs a command in a headless mutter of its own, on a session bus of its
 # own that starts no services (no portals, gvfs or accessibility bus):
-#   run.sh gjs -m test/integration/run.js [filter]
+#   run.sh /usr/libexec/installed-tests/gjs/minijasmine test/integration/popup.test.js -m
 # mutter exits when the command does, and fails if it fails.
 set -eu
 

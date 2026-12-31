@@ -1,97 +1,96 @@
 // ToggleButton, CheckButton and Switch: the widgets with an `active` state.
 
-import { assert, suite, test } from '../../harness.js';
 import { ToggleButton } from '../../../src/frontend/lib/toggle-button.js';
 import { CheckButton } from '../../../src/frontend/lib/check-button.js';
 import { Switch } from '../../../src/frontend/lib/switch.js';
 import { FakeElement } from './fake-element.js';
 
-suite('frontend/toggles');
+describe('frontend/lib/toggles', () => {
+    it('A click toggles a ToggleButton and calls onToggled', async () => {
+        const toggled = [];
+        const button = new ToggleButton('Bold', '', (active) => toggled.push(active));
 
-test('A click toggles a ToggleButton and calls onToggled', async () => {
-    const toggled = [];
-    const button = new ToggleButton('Bold', '', (active) => toggled.push(active));
+        button.button().click();
+        button.button().click();
 
-    button.button().click();
-    button.button().click();
+        expect(toggled).toEqual([true, false]);
+        expect(button.active).toBeFalse();
+    });
 
-    assert.deepEqual(toggled, [true, false]);
-    assert.equal(button.active, false);
-});
+    it('A ToggleButton shows as pressed while active', async () => {
+        const button = new ToggleButton('Bold', '', () => { }, true);
+        const element = new FakeElement({ '.label': new FakeElement() });
 
-test('A ToggleButton shows as pressed while active', async () => {
-    const button = new ToggleButton('Bold', '', () => { }, true);
-    const element = new FakeElement({ '.label': new FakeElement() });
+        button.button().update(element);
+        expect(element.classList.contains('checked')).toBeTruthy();
+        expect(element.attributes['aria-pressed']).toBe('true');
 
-    button.button().update(element);
-    assert.ok(element.classList.contains('checked'));
-    assert.equal(element.attributes['aria-pressed'], 'true');
+        button.setActive(false);
+        button.button().update(element);
+        expect(element.classList.contains('checked')).toBeFalsy();
+        expect(element.attributes['aria-pressed']).toBe('false');
+    });
 
-    button.setActive(false);
-    button.button().update(element);
-    assert.ok(!element.classList.contains('checked'));
-    assert.equal(element.attributes['aria-pressed'], 'false');
-});
+    it('setActive with the state it has calls nothing', async () => {
+        const toggled = [];
+        const widgets = [
+            new ToggleButton('', '', (a) => toggled.push(a), true),
+            new CheckButton('', (a) => toggled.push(a), true),
+            new Switch('', (a) => toggled.push(a), true),
+        ];
 
-test('setActive with the state it has calls nothing', async () => {
-    const toggled = [];
-    const widgets = [
-        new ToggleButton('', '', (a) => toggled.push(a), true),
-        new CheckButton('', (a) => toggled.push(a), true),
-        new Switch('', (a) => toggled.push(a), true),
-    ];
+        for (const widget of widgets) widget.setActive(true);
 
-    for (const widget of widgets) widget.setActive(true);
+        expect(toggled).toEqual([]);
+    });
 
-    assert.deepEqual(toggled, []);
-});
+    it('A CheckButton follows its check box', async () => {
+        const toggled = [];
+        const check = new CheckButton('Remember me', (a) => toggled.push(a));
+        const element = new FakeElement();
 
-test('A CheckButton follows its check box', async () => {
-    const toggled = [];
-    const check = new CheckButton('Remember me', (a) => toggled.push(a));
-    const element = new FakeElement();
+        element.checked = true;
+        check.check().events.change({}, element);
 
-    element.checked = true;
-    check.check().events.change({}, element);
+        expect(check.active).toBeTruthy();
+        expect(toggled).toEqual([true]);
+        expect(check.text().text()).toBe('Remember me');
+    });
 
-    assert.ok(check.active);
-    assert.deepEqual(toggled, [true]);
-    assert.equal(check.text().text(), 'Remember me');
-});
+    it('A CheckButton ticks its check box when set active', async () => {
+        const check = new CheckButton();
+        const element = new FakeElement();
 
-test('A CheckButton ticks its check box when set active', async () => {
-    const check = new CheckButton();
-    const element = new FakeElement();
+        check.setActive(true);
+        check.check().update(element);
 
-    check.setActive(true);
-    check.check().update(element);
+        expect(element.checked).toBeTruthy();
+    });
 
-    assert.ok(element.checked);
-});
+    it('A click toggles a Switch, which says so to assistive technology', async () => {
+        const toggled = [];
+        const toggle = new Switch('Wi-Fi', (a) => toggled.push(a));
+        const element = new FakeElement();
 
-test('A click toggles a Switch, which says so to assistive technology', async () => {
-    const toggled = [];
-    const toggle = new Switch('Wi-Fi', (a) => toggled.push(a));
-    const element = new FakeElement();
+        toggle.control().init(element);
+        toggle.control().click();
+        toggle.control().update(element);
 
-    toggle.control().init(element);
-    toggle.control().click();
-    toggle.control().update(element);
+        expect(toggled).toEqual([true]);
+        expect(element.classList.contains('checked')).toBeTruthy();
+        expect(element.attributes['aria-checked']).toBe('true');
+        expect(element.attributes['aria-label']).toBe('Wi-Fi');
+    });
 
-    assert.deepEqual(toggled, [true]);
-    assert.ok(element.classList.contains('checked'));
-    assert.equal(element.attributes['aria-checked'], 'true');
-    assert.equal(element.attributes['aria-label'], 'Wi-Fi');
-});
+    it('An insensitive Switch does not toggle', async () => {
+        const toggle = new Switch();
+        const element = new FakeElement();
 
-test('An insensitive Switch does not toggle', async () => {
-    const toggle = new Switch();
-    const element = new FakeElement();
+        toggle.sensitive = false;
+        toggle.activate();
+        toggle.control().update(element);
 
-    toggle.sensitive = false;
-    toggle.activate();
-    toggle.control().update(element);
-
-    assert.equal(toggle.active, false);
-    assert.ok(element.disabled);
+        expect(toggle.active).toBeFalse();
+        expect(element.disabled).toBeTruthy();
+    });
 });

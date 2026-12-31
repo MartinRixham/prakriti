@@ -1,28 +1,28 @@
-import { assert, suite, test } from '../../harness.js';
+import '../fake-app.js';
 import { Close } from '../../../src/frontend/lib/close.js'
 
-suite('frontend/close');
+describe('frontend/lib/close', () => {
+    it('Close window on click', async () => {
 
-test('Close window on click', async () => {
+        let closed = false;
 
-    let closed = false;
+        const attributes = {};
+        const element = {
+            setAttribute: (name, value) => { attributes[name] = value; },
+        };
 
-    const attributes = {};
-    const element = {
-        setAttribute: (name, value) => { attributes[name] = value; },
-    };
+        const close = new Close({
+            close() { closed = true }
+        },
+            () => { });
 
-    const close = new Close({
-        close() { closed = true }
-    },
-        () => { });
+        await close.onBind(element);
 
-    await close.onBind(element);
+        expect(element.title).toBe('Close');
+        expect(attributes['aria-label']).toBe('Close');
 
-    assert.equal(element.title, 'Close');
-    assert.equal(attributes['aria-label'], 'Close');
+        close.control().click()
 
-    close.control().click()
-
-    assert.ok(closed);
+        expect(closed).toBeTruthy();
+    });
 });

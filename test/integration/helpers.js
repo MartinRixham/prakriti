@@ -6,6 +6,8 @@ import GLib from 'gi://GLib';
 import Gtk from 'gi://Gtk?version=4.0';
 import WebKit from 'gi://WebKit?version=6.0';
 
+Gtk.init();
+
 Gio._promisify(WebKit.WebView.prototype, 'evaluate_javascript');
 Gio._promisify(WebKit.WebView.prototype, 'call_async_javascript_function');
 

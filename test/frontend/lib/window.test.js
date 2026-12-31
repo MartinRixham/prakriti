@@ -1,48 +1,47 @@
-import { assert, suite, test } from '../../harness.js';
 import { Window } from '../../../src/frontend/lib/window.js'
 
-suite('frontend/window');
+describe('frontend/lib/window', () => {
+    it('Set header bar', async () => {
 
-test('Set header bar', async () => {
+        const headerBar = {}
 
-    const headerBar = {}
+        const window = new Window(headerBar);
 
-    const window = new Window(headerBar);
-
-    assert.equal(window.headerBar, headerBar);
-});
-
-test('Pass button layout to header bar', async () => {
-
-    const layoutString = "some,layout:string"
-
-    let buttonLayout;
-
-    const window = new Window({
-        setButtonLayout(layout) {
-            buttonLayout = layout;
-        }
+        expect(window.headerBar).toBe(headerBar);
     });
 
-    window.setButtonLayout(layoutString);
+    it('Pass button layout to header bar', async () => {
 
-    assert.equal(buttonLayout, layoutString);
-});
+        const layoutString = "some,layout:string"
 
-test('Set window theme light', async () => {
+        let buttonLayout;
 
-    const window = new Window({});
+        const window = new Window({
+            setButtonLayout(layout) {
+                buttonLayout = layout;
+            }
+        });
 
-    window.setTheme(false);
+        window.setButtonLayout(layoutString);
 
-    assert.equal(window.theme, "light");
-});
+        expect(buttonLayout).toBe(layoutString);
+    });
 
-test('Set window theme dark', async () => {
+    it('Set window theme light', async () => {
 
-    const window = new Window({});
+        const window = new Window({});
 
-    window.setTheme(true);
+        window.setTheme(false);
 
-    assert.equal(window.theme, "dark");
+        expect(window.theme).toBe("light");
+    });
+
+    it('Set window theme dark', async () => {
+
+        const window = new Window({});
+
+        window.setTheme(true);
+
+        expect(window.theme).toBe("dark");
+    });
 });

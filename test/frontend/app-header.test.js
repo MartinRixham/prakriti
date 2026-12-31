@@ -1,11 +1,11 @@
-import { assert, suite, test } from '../harness.js';
+import './fake-app.js';
 import { AppHeader } from '../../src/frontend/app-header.js';
 
-suite('frontend/app-header');
+describe('frontend/app-header', () => {
+    it('Application title is App', async () => {
 
-test('Application title is App', async () => {
+        const header = new AppHeader();
 
-    const header = new AppHeader();
-
-    assert.equal(header.title().text(), "App");
+        expect(header.title().text()).toBe("App");
+    });
 });

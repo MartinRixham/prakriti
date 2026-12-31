@@ -1,60 +1,60 @@
-import { assert, suite, test } from '../../harness.js';
+import '../fake-app.js';
 import { Maximize } from '../../../src/frontend/lib/maximize.js'
 
-suite('frontend/maximize');
+describe('frontend/lib/maximize', () => {
+    it('Maximize small window on click', async () => {
 
-test('Maximize small window on click', async () => {
+        let maximized = false;
 
-    let maximized = false;
+        const attributes = {};
+        const element = {
+            setAttribute: (name, value) => { attributes[name] = value; },
+        };
 
-    const attributes = {};
-    const element = {
-        setAttribute: (name, value) => { attributes[name] = value; },
-    };
+        const maximize = new Maximize(
+            { zoom: () => { maximized = true } },
+            () => { },
+            () => maximized);
 
-    const maximize = new Maximize(
-        { zoom: () => { maximized = true } },
-        () => { },
-        () => maximized);
+        await maximize.control().update(element);
 
-    await maximize.control().update(element);
+        expect(element.title).toBe('Maximize');
+        expect(attributes['aria-label']).toBe('Maximize');
 
-    assert.equal(element.title, 'Maximize');
-    assert.equal(attributes['aria-label'], 'Maximize');
+        maximize.control().click()
+        await maximize.control().update(element);
 
-    maximize.control().click()
-    await maximize.control().update(element);
+        expect(maximized).toBeTruthy();
 
-    assert.ok(maximized);
+        expect(element.title).toBe('Restore');
+        expect(attributes['aria-label']).toBe('Restore');
+    });
 
-    assert.equal(element.title, 'Restore');
-    assert.equal(attributes['aria-label'], 'Restore');
-});
+    it('Restore maximized window on click', async () => {
 
-test('Restore maximized window on click', async () => {
+        let maximized = true;
 
-    let maximized = true;
+        const attributes = {};
+        const element = {
+            setAttribute: (name, value) => { attributes[name] = value; },
+        };
 
-    const attributes = {};
-    const element = {
-        setAttribute: (name, value) => { attributes[name] = value; },
-    };
+        const maximize = new Maximize(
+            { zoom: () => { maximized = false } },
+            () => { },
+            () => maximized);
 
-    const maximize = new Maximize(
-        { zoom: () => { maximized = false } },
-        () => { },
-        () => maximized);
+        await maximize.control().update(element);
 
-    await maximize.control().update(element);
+        expect(element.title).toBe('Restore');
+        expect(attributes['aria-label']).toBe('Restore');
 
-    assert.equal(element.title, 'Restore');
-    assert.equal(attributes['aria-label'], 'Restore');
+        maximize.control().click()
+        await maximize.control().update(element);
 
-    maximize.control().click()
-    await maximize.control().update(element);
+        expect(maximized).toBeFalsy();
 
-    assert.ok(!maximized);
-
-    assert.equal(element.title, 'Maximize');
-    assert.equal(attributes['aria-label'], 'Maximize');
+        expect(element.title).toBe('Maximize');
+        expect(attributes['aria-label']).toBe('Maximize');
+    });
 });

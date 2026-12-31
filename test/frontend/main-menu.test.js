@@ -1,33 +1,33 @@
-import { assert, suite, test } from '../harness.js';
+import './fake-app.js';
 import { MainMenu } from '../../src/frontend/main-menu.js';
 
-suite('frontend/main-menu');
+describe('frontend/main-menu', () => {
+    it('About App in the main menu shows the about dialog', async () => {
 
-test('About App in the main menu shows the about dialog', async () => {
+        app.actions.activated = [];
 
-    app.actions.activated = [];
+        new MainMenu().activate([0, 3]);
 
-    new MainMenu().activate([0, 3]);
+        expect(app.actions.activated).toEqual(['app.about']);
+    });
 
-    assert.deepEqual(app.actions.activated, ['app.about']);
-});
+    it('Help in the main menu opens the help', async () => {
 
-test('Help in the main menu opens the help', async () => {
+        app.actions.activated = [];
 
-    app.actions.activated = [];
+        new MainMenu().activate([0, 2]);
 
-    new MainMenu().activate([0, 2]);
+        expect(app.actions.activated).toEqual(['app.help']);
+    });
 
-    assert.deepEqual(app.actions.activated, ['app.help']);
-});
+    it('Quit in the main menu quits the app', async () => {
 
-test('Quit in the main menu quits the app', async () => {
+        app.actions.activated = [];
 
-    app.actions.activated = [];
+        const menu = new MainMenu();
 
-    const menu = new MainMenu();
+        menu.activate([1, 0])
 
-    menu.activate([1, 0])
-
-    assert.deepEqual(app.actions.activated, ['app.quit']);
+        expect(app.actions.activated).toEqual(['app.quit']);
+    });
 });

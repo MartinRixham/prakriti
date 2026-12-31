@@ -1,56 +1,54 @@
-import { assert, suite, test } from '../harness.js';
 import { isPopupPage, resolvePage } from '../../src/launcher/paths.js';
 
-suite('launcher/paths');
+describe('launcher/paths', () => {
+    it('isPopupPage takes plain relative paths', () => {
+        expect(isPopupPage('lib/html/menu-popup.html')).toBeTruthy();
+        expect(isPopupPage('menu.html')).toBeTruthy();
+        expect(isPopupPage('my-popup_2.html')).toBeTruthy();
+        expect(isPopupPage('a..b.html')).toBeTruthy();
+    });
 
-test('isPopupPage takes plain relative paths', () => {
-    assert.ok(isPopupPage('lib/html/menu-popup.html'));
-    assert.ok(isPopupPage('menu.html'));
-    assert.ok(isPopupPage('my-popup_2.html'));
-    assert.ok(isPopupPage('a..b.html'));
-});
+    it('isPopupPage refuses paths that leave the directory', () => {
+        expect(isPopupPage('../menu.html')).toBeFalsy();
+        expect(isPopupPage('lib/../../menu.html')).toBeFalsy();
+        expect(isPopupPage('lib/..')).toBeFalsy();
+        expect(isPopupPage('/etc/passwd')).toBeFalsy();
+    });
 
-test('isPopupPage refuses paths that leave the directory', () => {
-    assert.ok(!isPopupPage('../menu.html'));
-    assert.ok(!isPopupPage('lib/../../menu.html'));
-    assert.ok(!isPopupPage('lib/..'));
-    assert.ok(!isPopupPage('/etc/passwd'));
-});
+    it('isPopupPage refuses . segments', () => {
+        expect(isPopupPage('./menu.html')).toBeFalsy();
+        expect(isPopupPage('lib/./menu.html')).toBeFalsy();
+    });
 
-test('isPopupPage refuses . segments', () => {
-    assert.ok(!isPopupPage('./menu.html'));
-    assert.ok(!isPopupPage('lib/./menu.html'));
-});
+    it('isPopupPage refuses URLs and odd characters', () => {
+        expect(isPopupPage('https://example.com/x.html')).toBeFalsy();
+        expect(isPopupPage('javascript:alert(1)')).toBeFalsy();
+        expect(isPopupPage('menu.html?x=1')).toBeFalsy();
+        expect(isPopupPage('menu.html#top')).toBeFalsy();
+        expect(isPopupPage('my menu.html')).toBeFalsy();
+        expect(isPopupPage('lib\\menu.html')).toBeFalsy();
+        expect(isPopupPage('menu%2ehtml')).toBeFalsy();
+    });
 
-test('isPopupPage refuses URLs and odd characters', () => {
-    assert.ok(!isPopupPage('https://example.com/x.html'));
-    assert.ok(!isPopupPage('javascript:alert(1)'));
-    assert.ok(!isPopupPage('menu.html?x=1'));
-    assert.ok(!isPopupPage('menu.html#top'));
-    assert.ok(!isPopupPage('my menu.html'));
-    assert.ok(!isPopupPage('lib\\menu.html'));
-    assert.ok(!isPopupPage('menu%2ehtml'));
-});
+    it('isPopupPage refuses what is not a non-empty string', () => {
+        expect(isPopupPage('')).toBeFalsy();
+        expect(isPopupPage(undefined)).toBeFalsy();
+        expect(isPopupPage(null)).toBeFalsy();
+        expect(isPopupPage(42)).toBeFalsy();
+        expect(isPopupPage(['menu.html'])).toBeFalsy();
+    });
 
-test('isPopupPage refuses what is not a non-empty string', () => {
-    assert.ok(!isPopupPage(''));
-    assert.ok(!isPopupPage(undefined));
-    assert.ok(!isPopupPage(null));
-    assert.ok(!isPopupPage(42));
-    assert.ok(!isPopupPage(['menu.html']));
-});
+    it('resolvePage puts the page beside its opener', () => {
+        expect(resolvePage('app://main/index.html', 'lib/html/menu-popup.html')).toBe('app://main/lib/html/menu-popup.html');
+        expect(resolvePage('app://main/sub/page.html', 'menu.html')).toBe('app://main/sub/menu.html');
+    });
 
-test('resolvePage puts the page beside its opener', () => {
-    assert.equal(resolvePage('app://main/index.html', 'lib/html/menu-popup.html'),
-        'app://main/lib/html/menu-popup.html');
-    assert.equal(resolvePage('app://main/sub/page.html', 'menu.html'), 'app://main/sub/menu.html');
-});
+    it('resolvePage ignores the opener\'s query and fragment', () => {
+        expect(resolvePage('app://main/index.html?a=/b/c#d/e', 'menu.html')).toBe('app://main/menu.html');
+        expect(resolvePage('app://main/x/index.html#/route/deep', 'menu.html')).toBe('app://main/x/menu.html');
+    });
 
-test('resolvePage ignores the opener\'s query and fragment', () => {
-    assert.equal(resolvePage('app://main/index.html?a=/b/c#d/e', 'menu.html'), 'app://main/menu.html');
-    assert.equal(resolvePage('app://main/x/index.html#/route/deep', 'menu.html'), 'app://main/x/menu.html');
-});
-
-test('resolvePage works from a directory URI', () => {
-    assert.equal(resolvePage('app://main/', 'menu.html'), 'app://main/menu.html');
+    it('resolvePage works from a directory URI', () => {
+        expect(resolvePage('app://main/', 'menu.html')).toBe('app://main/menu.html');
+    });
 });

@@ -218,33 +218,40 @@ run('org.example.App', undefined, undefined, undefined, undefined, undefined, un
 
 ## Running the tests
 
-The unit tests are plain GJS, with no dependencies beyond `gjs` itself.
-Run them straight from the source tree:
+The tests are written for [Jasmine](https://jasmine.github.io/), and run by
+`minijasmine`, the runner GJS tests itself with. It is in Fedora's
+`gjs-tests` package and in the GNOME SDK, at
+`/usr/libexec/installed-tests/gjs/minijasmine`. Its Jasmine is version 3.6.
 
-```sh
-gjs -m test/run.js
-```
-
-Pass a filter to run only the tests whose `suite: name` contains it:
-
-```sh
-gjs -m test/run.js launcher/popups
-```
-
-Or run them through Meson, which runs them from a copy in the build
-directory (as GNOME Builder does inside the Flatpak runtime):
+Run the tests through Meson, which runs them from a copy in the build
+directory (as GNOME Builder does inside the Flatpak SDK):
 
 ```sh
 meson setup build
 meson test -C build
 ```
 
-The output is TAP; `meson test -C build -v` shows it.
+Each file is a test of its own, so `meson test` and Builder list them
+separately, and one can be run by name:
 
-Meson runs each suite as a test of its own, so `meson test` and Builder
-list them separately. A new test file must be imported in `test/run.js`
-(or `test/integration/run.js`) and its suite added to the list in
-`meson.build`.
+```sh
+meson test -C build launcher/popups
+```
+
+The output is TAP; `meson test -C build -v` shows it. A new test file must
+be added to the list in `meson.build`. Without `minijasmine` the tests are
+skipped, unless Meson is set up with `-Dintegration_tests=enabled`.
+
+`minijasmine` also runs a file straight from the source tree. It exits with
+0 even when tests fail, so look for `not ok` in its output. An empty
+`GJS_DEBUG_TOPICS` keeps GJS's debug log out of it:
+
+```sh
+GJS_DEBUG_TOPICS= /usr/libexec/installed-tests/gjs/minijasmine test/launcher/popups.test.js -m
+```
+
+To run only some of a file's tests, change their `it` to `fit` for the time
+being.
 
 ### Integration tests
 
@@ -254,15 +261,16 @@ They need a display, so `test/integration/run.sh` runs them in a headless
 mutter with a session bus of its own:
 
 ```sh
-sh test/integration/run.sh gjs -m test/integration/run.js
+GJS_DEBUG_TOPICS= sh test/integration/run.sh \
+    /usr/libexec/installed-tests/gjs/minijasmine test/integration/popup.test.js -m
 ```
 
-As with the unit tests, a filter can follow `run.js`. `meson test` runs them
-as the `integration` suite when `mutter` and `dbus-run-session` are
-installed, and skips them otherwise. Leave them out with
-`meson test -C build --no-suite integration`, or run only them with
-`--suite integration`. The `integration/widgets` suite renders the
-frontend lib's widgets in a real web view (`fixtures/widgets.html`).
+`meson test` runs them as the `integration` suite when `minijasmine`,
+`mutter` and `dbus-run-session` are installed, and skips them otherwise.
+Leave them out with `meson test -C build --no-suite integration`, or run
+only them with `--suite integration`. The `integration/widgets` test
+renders the frontend lib's widgets in a real web view
+(`fixtures/widgets.html`).
 
 ## Running the demo app
 

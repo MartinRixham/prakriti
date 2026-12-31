@@ -1,28 +1,28 @@
-import { assert, suite, test } from '../../harness.js';
+import '../fake-app.js';
 import { Minimize } from '../../../src/frontend/lib/minimize.js'
 
-suite('frontend/minimize');
+describe('frontend/lib/minimize', () => {
+    it('Minimize window on click', async () => {
 
-test('Minimize window on click', async () => {
+        let minimized = false;
 
-    let minimized = false;
+        const attributes = {};
+        const element = {
+            setAttribute: (name, value) => { attributes[name] = value; },
+        };
 
-    const attributes = {};
-    const element = {
-        setAttribute: (name, value) => { attributes[name] = value; },
-    };
+        const minimize = new Minimize({
+            minimize() { minimized = true }
+        },
+            () => { });
 
-    const minimize = new Minimize({
-        minimize() { minimized = true }
-    },
-        () => { });
+        await minimize.onBind(element);
 
-    await minimize.onBind(element);
+        expect(element.title).toBe('Minimize');
+        expect(attributes['aria-label']).toBe('Minimize');
 
-    assert.equal(element.title, 'Minimize');
-    assert.equal(attributes['aria-label'], 'Minimize');
+        minimize.control().click()
 
-    minimize.control().click()
-
-    assert.ok(minimized);
+        expect(minimized).toBeTruthy();
+    });
 });
