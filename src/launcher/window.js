@@ -9,7 +9,7 @@ import { WindowController } from './window-controller.js';
 import { onCall, onMessage } from './messaging.js';
 import { buildNotification } from './notifications.js';
 import { createPopups } from './popup.js';
-import { makeContentManager, makeSettings, runScript, setBackground } from './webview.js';
+import { limitContextMenu, makeContentManager, makeSettings, runScript, setBackground } from './webview.js';
 
 export class AppWindow {
 
@@ -27,6 +27,7 @@ export class AppWindow {
         const contentManager = makeContentManager(bridge);
         const view = new WebKit.WebView({ user_content_manager: contentManager, settings: makeSettings() });
         this.view = view;
+        limitContextMenu(view);
 
         const win = new Adw.ApplicationWindow({
             application: app,

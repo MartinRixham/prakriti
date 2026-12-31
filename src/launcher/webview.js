@@ -18,6 +18,47 @@ export function makeSettings() {
     });
 }
 
+// What GTK's own text menu has, and spelling. The rest of WebKit's menu is a
+// browser's: Reload, or Copy Link with Highlight, which has no action to name.
+const {
+    CUT, COPY, PASTE, DELETE, SELECT_ALL, INSERT_EMOJI,
+    SPELLING_GUESS, NO_GUESSES_FOUND, IGNORE_SPELLING, LEARN_SPELLING,
+} = WebKit.ContextMenuAction;
+const TEXT_ACTIONS = new Set([
+    CUT, COPY, PASTE, DELETE, SELECT_ALL, INSERT_EMOJI,
+    SPELLING_GUESS, NO_GUESSES_FOUND, IGNORE_SPELLING, LEARN_SPELLING,
+]);
+
+// Leaves only the text actions, and the separators that are between them.
+function keepTextActions(menu) {
+    let separator = null;
+    let kept = false;
+    for (const item of menu.get_items()) {
+        if (item.is_separator()) {
+            if (kept && !separator) separator = item;
+            else menu.remove(item);
+        } else if (TEXT_ACTIONS.has(item.get_stock_action())) {
+            kept = true;
+            separator = null;
+        } else {
+            menu.remove(item);
+        }
+    }
+    if (separator) menu.remove(separator);
+}
+
+// Keeps WebKit's menu only where a GTK app has one, over editable or selected
+// text, and only what belongs in it. Debugging leaves it whole everywhere, for
+// Inspect Element. A page's `contextmenu` listeners still run.
+export function limitContextMenu(view) {
+    view.connect('context-menu', (_view, menu, hit) => {
+        if (DEBUG) return false;
+        if (!hit.context_is_editable() && !hit.context_is_selection()) return true;
+        keepTextActions(menu);
+        return menu.get_n_items() === 0;
+    });
+}
+
 export function makeTransparent(view) {
     view.set_background_color(new Gdk.RGBA({ red: 0, green: 0, blue: 0, alpha: 0 }));
 }

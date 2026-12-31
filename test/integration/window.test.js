@@ -4,6 +4,7 @@
 
 import Adw from 'gi://Adw?version=1';
 import Gio from 'gi://Gio';
+import WebKit from 'gi://WebKit?version=6.0';
 
 import { installAppActions } from '../../src/launcher/actions.js';
 import { stringsScript } from '../../src/launcher/strings.js';
@@ -102,6 +103,43 @@ describe('integration/window', () => {
         const { view } = await openWindow(undefined, {},
             stringsScript({ New: 'Nouveau' }, { Close: 'Fermer' }) + BRIDGE);
         expect(await evaluate(view, '__stringsAtStart')).toBe('Nouveau Fermer');
+    });
+
+    it('has WebKit\'s context menu only over editable or selected text', async () => {
+        const { view } = await openWindow();
+        const { DOCUMENT, LINK, EDITABLE, SELECTION } = WebKit.HitTestResultContext;
+        const suppressed = (context) => {
+            const menu = new WebKit.ContextMenu();
+            menu.append(WebKit.ContextMenuItem.new_from_stock_action(WebKit.ContextMenuAction.COPY));
+            return view.emit('context-menu', menu, new WebKit.HitTestResult({ context }));
+        };
+
+        expect(suppressed(DOCUMENT)).toBe(true);
+        expect(suppressed(DOCUMENT | LINK)).toBe(true);
+        expect(suppressed(DOCUMENT | EDITABLE)).toBe(false);
+        expect(suppressed(DOCUMENT | SELECTION)).toBe(false);
+    });
+
+    it('leaves only text actions in WebKit\'s context menu', async () => {
+        const { view } = await openWindow();
+        const { COPY, SELECT_ALL, RELOAD, GO_BACK } = WebKit.ContextMenuAction;
+        const hit = new WebKit.HitTestResult({ context: WebKit.HitTestResultContext.SELECTION });
+        // The actions left of these, null being a separator; or none for no menu.
+        const left = (...actions) => {
+            const menu = new WebKit.ContextMenu();
+            for (const action of actions) {
+                menu.append(action === null
+                    ? WebKit.ContextMenuItem.new_separator()
+                    : WebKit.ContextMenuItem.new_from_stock_action(action));
+            }
+            if (view.emit('context-menu', menu, hit)) return 'no menu';
+            return menu.get_items().map((item) => item.is_separator() ? null : item.get_stock_action());
+        };
+
+        expect(left(COPY, RELOAD, SELECT_ALL)).toEqual([COPY, SELECT_ALL]);
+        expect(left(GO_BACK, null, COPY, null, RELOAD, null, SELECT_ALL, null, RELOAD))
+            .toEqual([COPY, null, SELECT_ALL]);
+        expect(left(RELOAD, null, GO_BACK)).toBe('no menu');
     });
 
     it('win.getState gives the window\'s state', async () => {
