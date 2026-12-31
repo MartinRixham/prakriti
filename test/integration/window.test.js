@@ -122,7 +122,7 @@ describe('integration/window', () => {
 
     it('leaves only text actions in WebKit\'s context menu', async () => {
         const { view } = await openWindow();
-        const { COPY, SELECT_ALL, RELOAD, GO_BACK } = WebKit.ContextMenuAction;
+        const { COPY, SELECT_ALL, INSERT_EMOJI, RELOAD, GO_BACK } = WebKit.ContextMenuAction;
         const hit = new WebKit.HitTestResult({ context: WebKit.HitTestResultContext.SELECTION });
         // The actions left of these, null being a separator; or none for no menu.
         const left = (...actions) => {
@@ -139,6 +139,7 @@ describe('integration/window', () => {
         expect(left(COPY, RELOAD, SELECT_ALL)).toEqual([COPY, SELECT_ALL]);
         expect(left(GO_BACK, null, COPY, null, RELOAD, null, SELECT_ALL, null, RELOAD))
             .toEqual([COPY, null, SELECT_ALL]);
+        expect(left(COPY, null, INSERT_EMOJI)).toEqual([COPY]);
         expect(left(RELOAD, null, GO_BACK)).toBe('no menu');
     });
 

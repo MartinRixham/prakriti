@@ -18,14 +18,15 @@ export function makeSettings() {
     });
 }
 
-// What GTK's own text menu has, and spelling. The rest of WebKit's menu is a
-// browser's: Reload, or Copy Link with Highlight, which has no action to name.
+// What GTK's own text menu has but for Insert Emoji, and spelling. The rest of
+// WebKit's menu is a browser's: Reload, or Copy Link with Highlight, which has
+// no action to name.
 const {
-    CUT, COPY, PASTE, DELETE, SELECT_ALL, INSERT_EMOJI,
+    CUT, COPY, PASTE, DELETE, SELECT_ALL,
     SPELLING_GUESS, NO_GUESSES_FOUND, IGNORE_SPELLING, LEARN_SPELLING,
 } = WebKit.ContextMenuAction;
 const TEXT_ACTIONS = new Set([
-    CUT, COPY, PASTE, DELETE, SELECT_ALL, INSERT_EMOJI,
+    CUT, COPY, PASTE, DELETE, SELECT_ALL,
     SPELLING_GUESS, NO_GUESSES_FOUND, IGNORE_SPELLING, LEARN_SPELLING,
 ]);
 
