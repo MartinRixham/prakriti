@@ -35,17 +35,25 @@ msgstr ""
 
 #: data/org.example.App.metainfo.xml.in:40
 msgid ""
+"The context menu no longer offers to insert emoji, and menus can open without "
+"an arrow."
+msgstr ""
+"Das Kontextmenü bietet das Einfügen von Emojis nicht mehr an, und Menüs "
+"können ohne Pfeil geöffnet werden."
+
+#: data/org.example.App.metainfo.xml.in:45
+msgid ""
 "Toasts are easier to read, the header bar's widgets are evenly spaced, and "
 "the context menu offers only text actions."
 msgstr ""
 "Toasts sind besser lesbar, die Widgets der Kopfleiste haben gleichmäßige "
 "Abstände, und das Kontextmenü bietet nur noch Textaktionen an."
 
-#: data/org.example.App.metainfo.xml.in:45 data/org.example.App.metainfo.xml.in:50
+#: data/org.example.App.metainfo.xml.in:50 data/org.example.App.metainfo.xml.in:55
 msgid "A maintenance release, with no changes to the app."
 msgstr "Eine Wartungsversion ohne Änderungen an der Anwendung."
 
-#: data/org.example.App.metainfo.xml.in:55
+#: data/org.example.App.metainfo.xml.in:60
 msgid "The first release."
 msgstr "Die erste Veröffentlichung."
 
