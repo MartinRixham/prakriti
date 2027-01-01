@@ -63,6 +63,18 @@ describe('integration/popup', () => {
         expect(popover.has_css_class('web-popup')).toBeTruthy();
     });
 
+    it('a popup has an arrow unless its opener asks for none', async () => {
+        const { view, popups } = await opener();
+        open(popups);
+        expect((await shownPopover(view)).get_has_arrow()).toBe(true);
+
+        popups.closeAll();
+        await waitFor(() => popoversOf(view).length === 0, 'the popover to go');
+
+        popups.handle({ type: 'open', id: 'p', page: 'popup.html', anchor: ANCHOR, arrow: false });
+        expect((await shownPopover(view)).get_has_arrow()).toBe(false);
+    });
+
     it('the popup page starts with its id and data', async () => {
         const { view, popups } = await opener();
         open(popups, 'menu', { sections: [['A', 'B']], dark: true });

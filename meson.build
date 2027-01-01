@@ -96,7 +96,7 @@ unit_tests = [
   'frontend/lib/window', 'frontend/lib/close', 'frontend/lib/minimize', 'frontend/lib/maximize',
   'frontend/lib/button', 'frontend/lib/fonts', 'frontend/lib/toggles', 'frontend/lib/entry',
   'frontend/lib/spin-button', 'frontend/lib/scale', 'frontend/lib/progress-bar',
-  'frontend/lib/drop-down', 'frontend/lib/containers', 'frontend/lib/toast',
+  'frontend/lib/drop-down', 'frontend/lib/menu-button', 'frontend/lib/containers', 'frontend/lib/toast',
   'frontend/app-header', 'frontend/main-menu', 'frontend/gallery', 'launcher/paths',
   'launcher/colour', 'launcher/desktop', 'launcher/window-controller', 'launcher/popup-session',
   'launcher/popups', 'launcher/bridge', 'launcher/messaging', 'launcher/webview',

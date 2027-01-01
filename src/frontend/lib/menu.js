@@ -2,10 +2,14 @@ import { FONT_PROPERTIES } from './fonts.js';
 
 export class Menu {
 
+    // Whether its popover points at what opened it, as GtkPopover's has-arrow.
+    arrow;
+
     #sections;
 
-    constructor(sections = []) {
+    constructor(sections = [], arrow = true) {
         this.#sections = sections;
+        this.arrow = arrow;
     }
 
     page() {

@@ -20,7 +20,7 @@ function installStyle() {
         Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION);
 }
 
-function createPopover(opener, id, uri, anchor, data, session) {
+function createPopover(opener, id, uri, anchor, data, arrow, session) {
     const popupInitScript = `window.__appPopup=${JSON.stringify({ id, data: data ?? null })};`;
     const contentManager = makeContentManager(popupInitScript);
     onMessage(contentManager, 'appPopup', (msg) => session.pageMessage(msg));
@@ -40,6 +40,7 @@ function createPopover(opener, id, uri, anchor, data, session) {
         child: view,
         position: Gtk.PositionType.BOTTOM,
         pointing_to: new Gdk.Rectangle(anchor),
+        has_arrow: arrow,
         css_classes: ['web-popup'],
     });
     popover.set_parent(opener);
@@ -69,6 +70,6 @@ export function createPopups(opener) {
             uri: () => opener.get_uri(),
             fireEvent: (name, detail) => fireEvent(opener, name, detail),
         },
-        (id, uri, anchor, data, session) => createPopover(opener, id, uri, anchor, data, session),
+        (id, uri, anchor, data, arrow, session) => createPopover(opener, id, uri, anchor, data, arrow, session),
     );
 }

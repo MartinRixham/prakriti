@@ -52,6 +52,7 @@ export class MenuButton {
             page: this.#menu.page(),
             anchor: { x, y, width, height },
             data: this.#menu.data(),
+            arrow: this.#menu.arrow,
         });
     }
 

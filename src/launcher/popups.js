@@ -23,7 +23,7 @@ export class Popups {
             return;
         }
         else if (message.type === 'open') {
-            this.#openPopup(message.id, message.page, message.anchor, message.data);
+            this.#openPopup(message.id, message.page, message.anchor, message.data, message.arrow !== false);
         }
         else if (message.type === 'close') {
             this.#open.get(message.id)?.close();
@@ -36,7 +36,7 @@ export class Popups {
         }
     }
 
-    #openPopup(id, page, anchor, data) {
+    #openPopup(id, page, anchor, data, arrow) {
         const opener = this.#opener;
         const base = opener.uri();
         if (typeof id !== 'string' || !id || !base || !isPopupPage(page)) return;
@@ -51,6 +51,6 @@ export class Popups {
             });
         this.#open.set(id, session);
 
-        session.start(this.#createHost(id, resolvePage(base, page), anchor, data ?? null, session));
+        session.start(this.#createHost(id, resolvePage(base, page), anchor, data ?? null, arrow, session));
     }
 }

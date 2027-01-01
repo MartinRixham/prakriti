@@ -74,6 +74,13 @@ symbolic theme, such as `actions/list-add-symbolic.svg`. A ListBox's `rows`
 are an array bound to the page: `push`, `splice` and the rest add and remove
 rows.
 
+### Menus
+
+A `Menu` takes its sections, each an array of `{ label, action }`, and a
+`MenuButton` opens it in a GTK popover. The popover has an arrow pointing at
+the button, as GtkMenuButton's has; `new Menu(sections, false)` leaves it
+off, as GtkPopover's `has-arrow` does.
+
 ### Toasts
 
 A `ToastOverlay` shows toasts at the bottom of the window, one at a time,

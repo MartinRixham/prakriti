@@ -9,9 +9,9 @@ describe('launcher/popups', () => {
             uri: () => uri,
             fireEvent: (name, detail) => fired.push({ name, detail }),
         };
-        const popups = new Popups(opener, (id, uri, anchor, data, session) => {
+        const popups = new Popups(opener, (id, uri, anchor, data, arrow, session) => {
             const host = fakePopover(session);
-            host.spec = { id, uri, anchor, data };
+            host.spec = { id, uri, anchor, data, arrow };
             hosts.push(host);
             return host;
         });
@@ -37,6 +37,7 @@ describe('launcher/popups', () => {
             uri: 'app://main/lib/html/menu-popup.html',
             anchor: { x: 939, y: 26, width: 34, height: 34 },
             data: { sections: [['Quit']] },
+            arrow: true,
         });
         expect(popups.open().map((s) => s.id)).toEqual(['main-menu']);
     });
@@ -45,6 +46,12 @@ describe('launcher/popups', () => {
         const { popups, hosts } = setupPopups();
         popups.handle({ ...OPEN, data: undefined });
         expect(hosts[0].spec.data).toBeNull();
+    });
+
+    it('open leaves the arrow off when asked to', () => {
+        const { popups, hosts } = setupPopups();
+        popups.handle({ ...OPEN, arrow: false });
+        expect(hosts[0].spec.arrow).toBe(false);
     });
 
     it('open refuses a missing or odd id', () => {
