@@ -155,6 +155,38 @@ describe('launcher/window-controller', () => {
         expect(host.calls).toEqual(['closePopups', 'close']);
     });
 
+    it('the window may close unasked until the page is to confirm it', () => {
+        const { controller, host } = setup();
+        expect(controller.closeRequested()).toBe(true);
+
+        controller.call('win.confirmClose', { confirm: true });
+        expect(controller.closeRequested()).toBe(false);
+        expect(host.emitted()).toEqual([{ name: 'confirm-close', detail: null }]);
+
+        controller.call('win.confirmClose', { confirm: false });
+        expect(controller.closeRequested()).toBe(true);
+        expect(host.emitted().length).toBe(1);
+    });
+
+    it('win.close asks the page too, unless it has confirmed it', () => {
+        const allowed = [];
+        const host = fakeHost();
+        const { controller } = setup(host);
+        host.close = () => allowed.push(controller.closeRequested());
+        controller.call('win.confirmClose', { confirm: true });
+        controller.call('win.close');
+        controller.call('win.close', { confirmed: true });
+        expect(allowed).toEqual([false, true]);
+    });
+
+    it('a page that has gone is not asked', () => {
+        const { controller, host } = setup();
+        controller.call('win.confirmClose', { confirm: true });
+        controller.pageGone();
+        expect(controller.closeRequested()).toBe(true);
+        expect(host.emitted()).toEqual([]);
+    });
+
     it('win.minimize minimizes', () => {
         const { controller, host } = setup();
         expect(controller.call('win.minimize')).toBeNull();

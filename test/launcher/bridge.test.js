@@ -141,6 +141,45 @@ describe('launcher/bridge', () => {
         expect(bridge.posted()).toEqual([{ method: 'win.close', args: null }]);
     });
 
+    it('app.win.confirmClose closes the window only if its callback agrees', () => {
+        const bridge = loadBridge();
+        bridge.page.run('app.win.confirmClose(() => __answer);');
+        expect(bridge.posted()).toEqual([{ method: 'win.confirmClose', args: { confirm: true } }]);
+
+        bridge.page.run('globalThis.__answer = Promise.resolve(false);');
+        bridge.emit('confirm-close');
+        expect(bridge.posted().length).toBe(1);
+
+        bridge.page.run('globalThis.__answer = Promise.resolve(true);');
+        bridge.emit('confirm-close');
+        expect(bridge.posted().slice(1)).toEqual([{ method: 'win.close', args: { confirmed: true } }]);
+    });
+
+    it('the callback is asked once at a time, and again after it fails', () => {
+        const bridge = loadBridge();
+        bridge.page.run(`app.win.confirmClose(() => {
+            __heard.push('asked');
+            return new Promise((_, reject) => { globalThis.__fail = reject; });
+        });`);
+        bridge.emit('confirm-close');
+        bridge.emit('confirm-close');
+        expect(bridge.heard()).toEqual(['asked']);
+
+        bridge.page.run(`__fail(new Error('No'));`);
+        expect(bridge.page.errors()).toEqual([['Error: No']]);
+        bridge.emit('confirm-close');
+        expect(bridge.heard()).toEqual(['asked', 'asked']);
+        expect(bridge.posted().length).toBe(1);
+    });
+
+    it('app.win.confirmClose(null) asks no more', () => {
+        const bridge = loadBridge();
+        bridge.page.run(`app.win.confirmClose(() => __heard.push('asked')); app.win.confirmClose(null);`);
+        bridge.emit('confirm-close');
+        expect(bridge.heard()).toEqual([]);
+        expect(bridge.posted().at(-1)).toEqual({ method: 'win.confirmClose', args: { confirm: false } });
+    });
+
     it('app.win.id is main', () => {
         expect(loadBridge().page.get('app.win.id')).toBe('main');
     });

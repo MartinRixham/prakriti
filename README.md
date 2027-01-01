@@ -233,6 +233,20 @@ GSettings schema for it. The `width` and `height` given to `run()` are the
 size of its first run. Quitting closes each window, as closing it does, so
 quitting saves the state too.
 
+## Confirming a close
+
+`app.win.confirmClose(callback)` has the window ask the page before it closes,
+whether by its close button, Ctrl+W, quitting or `app.win.close()`. It closes only
+if the callback gives true, or a promise of it:
+
+```js
+app.win.confirmClose(async () => await askToSave() !== 'cancel');
+app.win.confirmClose(null);           // closes unasked again
+```
+
+Set it only while there is something to lose, so that a page that has hung does not
+otherwise keep its window open. It is not asked again while it has yet to answer.
+
 ## About dialog
 
 `app.about` shows libadwaita's about dialog over the window. The page shows

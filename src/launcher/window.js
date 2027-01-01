@@ -114,6 +114,11 @@ export class AppWindow {
         onMessage(contentManager, 'appDesktopStyle', () => controller.desktopStyleRequested());
         onMessage(contentManager, 'appPopup', (msg) => popups.handle(msg));
 
+        view.connect('load-changed', (_view, event) => {
+            if (event === WebKit.LoadEvent.STARTED) controller.pageGone();
+        });
+        view.connect('web-process-terminated', () => controller.pageGone());
+
         // Primary presses, seen before WebKit and left to it.
         const presses = new Gtk.EventControllerLegacy({ propagation_phase: Gtk.PropagationPhase.CAPTURE });
         presses.connect('event', (_c, event) => {
@@ -132,6 +137,8 @@ export class AppWindow {
         win.connect('notify::is-active', () => controller.activeChanged());
         win.connect('close-request', () => {
             popups.closeAll();
+            if (!controller.closeRequested()) return true;
+
             // GTK keeps the unmaximized size as the default size.
             const [savedWidth, savedHeight] = win.get_default_size();
             state?.save({ width: savedWidth, height: savedHeight, maximized: win.maximized });

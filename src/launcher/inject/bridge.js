@@ -28,6 +28,29 @@
 
     on('action', (detail) => actions.get(detail?.name)?.());
 
+    // What the window asks before it closes, if anything, and whether it is
+    // still waiting for an answer.
+    let confirmClose = null;
+    let confirming = false;
+
+    on('confirm-close', async () => {
+        if (!confirmClose || confirming) return;
+
+        confirming = true;
+
+        try {
+            if (await confirmClose()) {
+                await call('win.close', { confirmed: true });
+            }
+        }
+        catch (e) {
+            console.error(e);
+        }
+        finally {
+            confirming = false;
+        }
+    });
+
     // What clicking each notification, and each of its buttons, runs, by
     // the notification's id.
     const notifications = new Map();
@@ -60,6 +83,13 @@
         win: {
             id: 'main',
             close: () => call('win.close'),
+            // Has the window ask `callback` before it closes, however it is
+            // closed, and stay open unless that gives true, or a promise of
+            // it. Replaces any given before; null has it close unasked.
+            confirmClose(callback) {
+                confirmClose = callback;
+                return call('win.confirmClose', { confirm: !!callback });
+            },
             minimize: () => call('win.minimize'),
             zoom: () => call('win.zoom'),
             getState: () => call('win.getState'),

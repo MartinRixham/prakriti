@@ -36,6 +36,9 @@ export class WindowController {
 
     #wantsDesktopStyle = false;
 
+    // Whether the page is to be asked before the window closes.
+    #confirmsClose = false;
+
     #wantsFiles = false;
 
     // Those to open once the page asks for them, as it may still be loading.
@@ -63,7 +66,11 @@ export class WindowController {
             case 'win.close':
                 // An open popup would keep the window's close from going through.
                 host.closePopups();
+                if (args?.confirmed) this.#confirmsClose = false;
                 host.close();
+                return null;
+            case 'win.confirmClose':
+                this.#confirmsClose = !!args?.confirm;
                 return null;
             case 'win.minimize':
                 host.minimize();
@@ -111,6 +118,21 @@ export class WindowController {
             default:
                 throw new Error(`Unknown call: ${method}`);
         }
+    }
+
+    // The window is about to close. Whether it may: if not, the page is asked,
+    // and closes it itself if it agrees.
+    closeRequested() {
+        if (!this.#confirmsClose) return true;
+
+        this.#host.runScript(emitScript('confirm-close'));
+        return false;
+    }
+
+    // The page is being loaded again, or its process has ended. There is none
+    // to ask until it says so again, and the window could never close.
+    pageGone() {
+        this.#confirmsClose = false;
     }
 
     // The notification `id`, or its button `button` (-1 for neither), was

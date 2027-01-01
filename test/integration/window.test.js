@@ -251,6 +251,35 @@ describe('integration/window', () => {
         await waitFor(() => closed(win), 'the window to close');
     });
 
+    it('a window the page is to confirm the close of closes only once it agrees', async () => {
+        const state = fakeState();
+        const { win, view } = await openWindow(undefined, {}, BRIDGE, state);
+        await evaluate(view, 'void (window.__asked = 0, window.__answer = false)');
+        await settle(view, 'app.win.confirmClose(async () => { __asked++; return __answer; })');
+
+        win.close();
+        await waitFor(() => evaluate(view, '__asked === 1'), 'the page to be asked');
+        await settle(view, 'app.win.close()');
+        await waitFor(() => evaluate(view, '__asked === 2'), 'the page to be asked again');
+        expect(closed(win)).toBe(false);
+        expect(state.saved).toEqual([]);
+
+        await evaluate(view, 'void (window.__answer = true)');
+        win.close();
+        await waitFor(() => closed(win), 'the window to close');
+        expect(state.saved.length).toBe(1);
+    });
+
+    it('a window whose page was reloaded closes unasked', async () => {
+        const { win, view } = await openWindow();
+        await settle(view, 'app.win.confirmClose(() => false)');
+        const done = loaded(view);
+        view.reload();
+        await done;
+        win.close();
+        await waitFor(() => closed(win), 'the window to close');
+    });
+
     it('ctrl+w closes the window', async () => {
         installed();
         const { win, view } = await openWindow();
