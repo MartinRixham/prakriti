@@ -35,6 +35,11 @@
   </supports>
 
   <releases>
+    <release version="0.1.5" date="2027-01-01" type="development">
+      <description>
+        <p>Apps can open files, show alerts and ask before closing, links no longer replace the app's page, and only entries and selectable labels can be selected.</p>
+      </description>
+    </release>
     <release version="0.1.4" date="2027-01-01" type="development">
       <description>
         <p>The context menu no longer offers to insert emoji, and menus can open without an arrow.</p>

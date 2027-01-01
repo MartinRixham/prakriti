@@ -35,21 +35,28 @@ msgstr ""
 
 #: data/org.example.App.metainfo.xml.in:40
 msgid ""
+"Apps can open files, show alerts and ask before closing, links no longer "
+"replace the app's page, and only entries and selectable labels can be "
+"selected."
+msgstr ""
+
+#: data/org.example.App.metainfo.xml.in:45
+msgid ""
 "The context menu no longer offers to insert emoji, and menus can open without "
 "an arrow."
 msgstr ""
 
-#: data/org.example.App.metainfo.xml.in:45
+#: data/org.example.App.metainfo.xml.in:50
 msgid ""
 "Toasts are easier to read, the header bar's widgets are evenly spaced, and "
 "the context menu offers only text actions."
 msgstr ""
 
-#: data/org.example.App.metainfo.xml.in:50 data/org.example.App.metainfo.xml.in:55
+#: data/org.example.App.metainfo.xml.in:55 data/org.example.App.metainfo.xml.in:60
 msgid "A maintenance release, with no changes to the app."
 msgstr ""
 
-#: data/org.example.App.metainfo.xml.in:60
+#: data/org.example.App.metainfo.xml.in:65
 msgid "The first release."
 msgstr ""
 
