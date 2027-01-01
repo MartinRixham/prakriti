@@ -96,6 +96,16 @@
                 return call('notifications.withdraw', { id });
             },
         },
+        files: {
+            // Has `callback` open the files the app is given, as an array of
+            // { uri, path, name }: dropped on the window, on the command line,
+            // or from another app. Any given already come at once.
+            onOpen(callback) {
+                const off = on('open-files', callback);
+                call('files.listen');
+                return off;
+            },
+        },
         theme: {
             get: () => call('theme.get'),                       // { dark }
             on: (callback) => on('theme', (theme) => callback(theme.dark)),

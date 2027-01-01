@@ -373,6 +373,17 @@ describe('launcher/bridge', () => {
         expect(loadStrings().page.get('typeof window.__appStrings')).toBe('undefined');
     });
 
+    // ---- files ----------------------------------------------------------------
+
+    it('app.files.onOpen asks for the files, and hears of them until it is taken off', () => {
+        const bridge = loadBridge();
+        bridge.page.run('globalThis.__heard = []; globalThis.__off = app.files.onOpen((files) => __heard.push(files));');
+        expect(bridge.posted().map(({ method }) => method)).toEqual(['files.listen']);
+
+        bridge.page.run(`__appEmit('open-files', [{ name: 'a.txt' }]); __off(); __appEmit('open-files', []);`);
+        expect(bridge.page.get('__heard')).toEqual([[{ name: 'a.txt' }]]);
+    });
+
     // ---- notifications --------------------------------------------------------
 
     it('app.notifications.send posts the notification with its buttons\' labels', () => {

@@ -87,6 +87,16 @@ A `Menu` takes its sections, each an array of `{ label, action }`, and a
 the button, as GtkMenuButton's has; `new Menu(sections, false)` leaves it
 off, as GtkPopover's `has-arrow` does.
 
+`openContextMenu(menu, x, y)`, in `lib/context-menu.js`, opens a `Menu` at a
+point on the page instead, without an arrow:
+
+```js
+contextmenu(event) {
+    event.preventDefault();
+    openContextMenu(menu, event.clientX, event.clientY);
+}
+```
+
 ### Toasts
 
 A `ToastOverlay` shows toasts at the bottom of the window, one at a time,
@@ -150,6 +160,25 @@ app.actions.activate('app.quit');     // any action, by its full name
 
 Both return a promise that rejects for a bad name or accelerator, or an
 action there is none of. Adding an action again replaces it.
+
+## Opening files
+
+`app.files.onOpen(callback)` gives the page the files and folders that the app
+is to open, as an array of `{ uri, path, name }`:
+
+```js
+app.files.onOpen((files) => files.forEach(({ path }) => open(path)));
+```
+
+They are those dropped on the window, given on the command line, or chosen for
+the app elsewhere, as with Open With in Files. Any given before the page calls
+it, as when they start the app, come as soon as it does. `path` is null for a
+file that has none, such as one on a server that is not mounted. A page that never
+calls it takes no drops.
+
+For Files to offer the app, its `.desktop` file needs `%F` in its `Exec`, and a
+`MimeType` with the types it opens (`inode/directory` for folders). That makes it a
+candidate to be the default for them too, if the user has chosen none.
 
 ## Help
 

@@ -196,6 +196,31 @@ describe('integration/widgets', () => {
         }
     });
 
+    it('the accent, danger and success colours are darker in light and lighter in dark', async () => {
+        const view = await page();
+        // Each one's lightness, or null if it is not a colour.
+        const lightness = (scheme) => evaluate(view, `(() => {
+            const element = document.createElement('span');
+            element.style.colorScheme = '${scheme}';
+            document.body.append(element);
+            const found = ['--accent', '--danger', '--success'].map((name) => {
+                element.style.backgroundColor = 'oklab(from var(' + name + ') l a b)';
+                const match = getComputedStyle(element).backgroundColor.match(/^oklab\\(([\\d.]+)/);
+                return match && Number(match[1]);
+            });
+            element.remove();
+            return found;
+        })()`);
+
+        for (const l of await lightness('light')) {
+            expect(l !== null && l > 0 && l <= 0.501).withContext(`lightness in light: ${l}`).toBeTruthy();
+        }
+
+        for (const l of await lightness('dark')) {
+            expect(l !== null && l >= 0.849).withContext(`lightness in dark: ${l}`).toBeTruthy();
+        }
+    });
+
     // ---- toasts ----------------------------------------------------------------
 
     // Adds a toast from the page's script, and waits for it to render.

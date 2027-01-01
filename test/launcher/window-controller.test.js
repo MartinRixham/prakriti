@@ -37,6 +37,7 @@ describe('launcher/window-controller', () => {
                 activated?.();
                 return !!activated || name === 'app.quit';
             },
+            acceptDrops(dropped) { host.calls.push('acceptDrops'); host.drop = dropped; },
             notifications: [],
             sendNotification(spec) { host.notifications.push(['send', spec]); },
             withdrawNotification(id) { host.notifications.push(['withdraw', id]); },
@@ -438,5 +439,35 @@ describe('launcher/window-controller', () => {
         const { controller, host } = setup();
         controller.notificationActivated('done', 0);
         expect(host.emitted()).toEqual([{ name: 'notification', detail: { id: 'done', button: 0 } }]);
+    });
+
+    // ---- files ----------------------------------------------------------------
+
+    const FILE = { uri: 'file:///a.txt', path: '/a.txt', name: 'a.txt' };
+    const OTHER = { uri: 'file:///b.txt', path: '/b.txt', name: 'b.txt' };
+
+    it('openFiles keeps the files until the page asks for them', () => {
+        const { controller, host } = setup();
+        controller.openFiles([FILE]);
+        controller.openFiles([OTHER]);
+        expect(host.emitted()).toEqual([]);
+
+        controller.call('files.listen');
+        expect(host.emitted()).toEqual([{ name: 'open-files', detail: [FILE, OTHER] }]);
+
+        controller.openFiles([FILE]);
+        expect(host.emitted().slice(1)).toEqual([{ name: 'open-files', detail: [FILE] }]);
+    });
+
+    it('files can be dropped once the page asks for them, however often it does', () => {
+        const { controller, host } = setup();
+        expect(host.calls).toEqual([]);
+        controller.call('files.listen');
+        controller.call('files.listen');
+        expect(host.calls).toEqual(['acceptDrops']);
+        expect(host.emitted()).toEqual([]);
+
+        host.drop([FILE]);
+        expect(host.emitted()).toEqual([{ name: 'open-files', detail: [FILE] }]);
     });
 });

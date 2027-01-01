@@ -3,7 +3,9 @@
 // fixtures/.
 
 import Adw from 'gi://Adw?version=1';
+import Gdk from 'gi://Gdk?version=4.0';
 import Gio from 'gi://Gio';
+import Gtk from 'gi://Gtk?version=4.0';
 import WebKit from 'gi://WebKit?version=6.0';
 
 import { installAppActions } from '../../src/launcher/actions.js';
@@ -162,6 +164,24 @@ describe('integration/window', () => {
         view.reload();
         await reloaded;
         expect(await evaluate(view, 'window.__stayed')).toBeUndefined();
+    });
+
+    it('the page opens a file dropped on the window, once it listens for them', async () => {
+        const { win, view } = await openWindow();
+        const target = () => {
+            const controllers = win.observe_controllers();
+            return Array.from({ length: controllers.get_n_items() }, (_, i) => controllers.get_item(i))
+                .find((controller) => controller instanceof Gtk.DropTarget);
+        };
+        expect(target()).toBeUndefined();
+
+        await evaluate(view, 'void (window.__files = [], app.files.onOpen((files) => __files.push(...files)))');
+        await waitFor(target, 'the window to take drops');
+
+        const list = Gdk.FileList.new_from_array([Gio.File.new_for_path('/tmp/a b.txt')]);
+        target().emit('drop', list, 10, 10);
+        expect(await waitFor(async () => (await evaluate(view, '__files')).at(0), 'the file'))
+            .toEqual({ uri: 'file:///tmp/a%20b.txt', path: '/tmp/a b.txt', name: 'a b.txt' });
     });
 
     it('win.getState gives the window\'s state', async () => {

@@ -36,6 +36,11 @@ export class WindowController {
 
     #wantsDesktopStyle = false;
 
+    #wantsFiles = false;
+
+    // Those to open once the page asks for them, as it may still be loading.
+    #files = [];
+
     constructor(host, desktop, api = {}) {
         this.#host = host;
         this.#api = api;
@@ -98,6 +103,9 @@ export class WindowController {
                 host.withdrawNotification(id);
                 return null;
             }
+            case 'files.listen':
+                this.#listenForFiles();
+                return null;
             case 'theme.get':
                 return { dark: this.#desktop.dark() };
             default:
@@ -109,6 +117,26 @@ export class WindowController {
     // clicked.
     notificationActivated(id, button) {
         this.#host.runScript(emitScript('notification', { id, button }));
+    }
+
+    // Has the page open files, each { uri, path, name }.
+    openFiles(files) {
+        this.#files.push(...files);
+        if (this.#wantsFiles) this.#sendFiles();
+    }
+
+    // A page asks again when it is reloaded.
+    #listenForFiles() {
+        if (!this.#wantsFiles) {
+            this.#wantsFiles = true;
+            this.#host.acceptDrops((files) => this.openFiles(files));
+        }
+        this.#sendFiles();
+    }
+
+    #sendFiles() {
+        const files = this.#files.splice(0);
+        if (files.length) this.#host.runScript(emitScript('open-files', files));
     }
 
     recordPress(device, x, y, time) {

@@ -17,7 +17,9 @@
 
     --accent-bg:  #3584e4;
     --accent-fg:  #ffffff;
-    --accent:     oklab(from var(--accent-bg) light-dark(min(l, 0.5), max(l, 0.85)) a b);
+    /* light-dark() takes only colours, so it cannot go around the lightness alone. */
+    --accent:     light-dark(oklab(from var(--accent-bg) min(l, 0.5) a b),
+                             oklab(from var(--accent-bg) max(l, 0.85) a b));
     --destructive-bg: light-dark(#e01b24, #c01c28);
     --success-bg:     light-dark(#2ec27e, #26a269);
 
@@ -27,8 +29,10 @@
     --fg-muted: color-mix(in srgb, var(--window-fg) var(--dim-opacity), transparent);
     --border:   color-mix(in srgb, currentColor var(--border-opacity), transparent);
     --focus-ring: color-mix(in srgb, var(--accent) 50%, transparent);
-    --danger:   oklab(from var(--destructive-bg) light-dark(min(l, 0.5), max(l, 0.85)) a b);
-    --success:  oklab(from var(--success-bg) light-dark(min(l, 0.5), max(l, 0.85)) a b);
+    --danger:   light-dark(oklab(from var(--destructive-bg) min(l, 0.5) a b),
+                           oklab(from var(--destructive-bg) max(l, 0.85) a b));
+    --success:  light-dark(oklab(from var(--success-bg) min(l, 0.5) a b),
+                           oklab(from var(--success-bg) max(l, 0.85) a b));
 
     --ease: cubic-bezier(0.25, 0.46, 0.45, 0.94);
 }

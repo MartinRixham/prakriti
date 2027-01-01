@@ -11,6 +11,12 @@ import { buildNotification } from './notifications.js';
 import { createPopups } from './popup.js';
 import { limitContextMenu, limitNavigation, makeContentManager, makeSettings, runScript, setBackground } from './webview.js';
 
+// What the page is told of a Gio.File. Its `path` is null if it has none, as on
+// a server that is not mounted.
+export function describeFile(file) {
+    return { uri: file.get_uri(), path: file.get_path(), name: file.get_basename() };
+}
+
 export class AppWindow {
 
     win;
@@ -79,6 +85,18 @@ export class AppWindow {
                 runScript: (script) => runScript(view, script),
                 setZoom: (zoom) => { view.zoom_level = zoom; },
                 setBackground: (colour) => setBackground(view, colour),
+                // Takes files dropped anywhere on the window, before WebKit
+                // can: it would give the page only their names.
+                acceptDrops(dropped) {
+                    const target = Gtk.DropTarget.new(Gdk.FileList.$gtype, Gdk.DragAction.COPY);
+                    target.propagation_phase = Gtk.PropagationPhase.CAPTURE;
+                    target.connect('drop', (_target, list) => {
+                        dropped(list.get_files().map(describeFile));
+                        win.present();
+                        return true;
+                    });
+                    win.add_controller(target);
+                },
                 closePopups: () => popups.closeAll(),
                 later(milliseconds, fn) {
                     GLib.timeout_add(GLib.PRIORITY_DEFAULT, milliseconds, () => {

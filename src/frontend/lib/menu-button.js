@@ -20,6 +20,9 @@ export class MenuButton {
         element.innerHTML = await loadTemplate("lib/html/menu-button.html");
 
         window.addEventListener('apppopup', (event) => {
+            // It may be another popup's, such as a context menu's.
+            if (event.detail.id !== POPUP_ID) return;
+
             if (event.detail.type === 'activate') {
                 this.#menu.activate(event.detail.value);
             }

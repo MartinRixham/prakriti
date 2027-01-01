@@ -12,7 +12,7 @@ import { iconApi } from './icons.js';
 import { readMetainfo } from './metainfo.js';
 import { installNotificationAction } from './notifications.js';
 import { gtkStrings, readCatalogue, stringApi, stringsScript } from './strings.js';
-import { AppWindow } from './window.js';
+import { AppWindow, describeFile } from './window.js';
 import { WindowState } from './window-state.js';
 
 function readText(file) {
@@ -41,7 +41,7 @@ export function run(id, title, width = 1000, height = 680, frontend = 'frontend'
 
     const app = new Adw.Application({
         application_id: id,
-        flags: Gio.ApplicationFlags.CAN_OVERRIDE_APP_ID,
+        flags: Gio.ApplicationFlags.CAN_OVERRIDE_APP_ID | Gio.ApplicationFlags.HANDLES_OPEN,
     });
 
     let main = null;
@@ -69,7 +69,8 @@ export function run(id, title, width = 1000, height = 680, frontend = 'frontend'
         });
     });
 
-    app.connect('activate', () => {
+    // Shows the window, making it the first time.
+    function present() {
         if (main) {
             main.win.present();
             return;
@@ -92,6 +93,15 @@ export function run(id, title, width = 1000, height = 680, frontend = 'frontend'
                 }
             });
         }
+    }
+
+    app.connect('activate', present);
+
+    // Files given on the command line, or chosen for the app in another, such
+    // as with Files' Open With.
+    app.connect('open', (_app, files) => {
+        present();
+        main.controller.openFiles(files.map(describeFile));
     });
 
     return app.run([id, ...ARGV]);
