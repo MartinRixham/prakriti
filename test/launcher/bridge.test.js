@@ -423,6 +423,19 @@ describe('launcher/bridge', () => {
         expect(bridge.page.get('__heard')).toEqual([[{ name: 'a.txt' }]]);
     });
 
+    // ---- dialogs --------------------------------------------------------------
+
+    it('app.dialogs.alert posts the alert, and resolves with the response', () => {
+        const bridge = loadBridge('() => Promise.resolve("save")');
+        const result = bridge.page.settle(`app.dialogs.alert({
+            heading: 'Save?', responses: [{ id: 'save', label: '_Save' }], defaultResponse: 'save',
+        })`);
+        expect(bridge.posted()).toEqual([{ method: 'dialogs.alert', args: {
+            heading: 'Save?', responses: [{ id: 'save', label: '_Save' }], defaultResponse: 'save',
+        } }]);
+        expect(result).toEqual({ value: 'save' });
+    });
+
     // ---- notifications --------------------------------------------------------
 
     it('app.notifications.send posts the notification with its buttons\' labels', () => {

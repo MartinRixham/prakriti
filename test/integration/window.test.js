@@ -300,6 +300,39 @@ describe('integration/window', () => {
         expect(app.lookup_action('help')).toBeTruthy();
     });
 
+    it('app.dialogs.alert shows an alert over the window, and gives the response chosen', async () => {
+        const { win, view } = await openWindow();
+        const ask = async () => {
+            await evaluate(view, `void (window.__answer = null, app.dialogs.alert({
+                heading: 'Save Changes?', body: 'a <b>.txt', defaultResponse: 'save',
+                responses: [
+                    { id: 'cancel', label: '_Cancel' },
+                    { id: 'discard', label: '_Discard', appearance: 'destructive' },
+                    { id: 'save', label: '_Save', appearance: 'suggested' },
+                ],
+            }).then((answer) => { __answer = answer; }))`);
+            return waitFor(() => win.get_visible_dialog(), 'the alert');
+        };
+        const answer = () => waitFor(() => evaluate(view, '__answer'), 'the answer');
+
+        const dialog = await ask();
+        expect(dialog).toBeInstanceOf(Adw.AlertDialog);
+        expect([dialog.heading, dialog.body]).toEqual(['Save Changes?', 'a <b>.txt']);
+        expect([dialog.default_response, dialog.close_response]).toEqual(['save', 'cancel']);
+        expect(dialog.get_response_label('discard')).toBe('_Discard');
+        expect(dialog.get_response_appearance('discard')).toBe(Adw.ResponseAppearance.DESTRUCTIVE);
+        expect(dialog.get_response_appearance('save')).toBe(Adw.ResponseAppearance.SUGGESTED);
+
+        // As its button would.
+        dialog.emit('response::discard', 'discard');
+        expect(await answer()).toBe('discard');
+        dialog.force_close();
+        await waitFor(() => win.get_visible_dialog() !== dialog, 'the alert to go');
+
+        (await ask()).close();
+        expect(await answer()).toBe('cancel');
+    });
+
     it('app.about shows the about dialog over the window, from the metainfo and about', async () => {
         installed();
         const { win, view } = await openWindow();

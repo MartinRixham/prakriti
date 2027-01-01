@@ -5,6 +5,7 @@ import Adw from 'gi://Adw?version=1';
 import WebKit from 'gi://WebKit?version=6.0';
 
 import { addWindowAction } from './actions.js';
+import { showAlert } from './dialogs.js';
 import { WindowController } from './window-controller.js';
 import { onCall, onMessage } from './messaging.js';
 import { buildNotification } from './notifications.js';
@@ -82,6 +83,7 @@ export class AppWindow {
                 activateAction: (name) => view.activate_action(name, null),
                 sendNotification: (spec) => app.send_notification(spec.id, buildNotification(spec)),
                 withdrawNotification: (id) => app.withdraw_notification(id),
+                showAlert: (spec) => showAlert(win, spec),
                 runScript: (script) => runScript(view, script),
                 setZoom: (zoom) => { view.zoom_level = zoom; },
                 setBackground: (colour) => setBackground(view, colour),

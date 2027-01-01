@@ -1,3 +1,4 @@
+import { alertSpec } from './dialogs.js';
 import { notificationSpec } from './notifications.js';
 
 export const WIN_ID = 'main';
@@ -110,6 +111,8 @@ export class WindowController {
                 host.withdrawNotification(id);
                 return null;
             }
+            case 'dialogs.alert':
+                return host.showAlert(alertSpec(args));
             case 'files.listen':
                 this.#listenForFiles();
                 return null;

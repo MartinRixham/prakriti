@@ -38,6 +38,11 @@ describe('launcher/window-controller', () => {
                 return !!activated || name === 'app.quit';
             },
             acceptDrops(dropped) { host.calls.push('acceptDrops'); host.drop = dropped; },
+            alerts: [],
+            async showAlert(spec) {
+                host.alerts.push(spec);
+                return 'ok';
+            },
             notifications: [],
             sendNotification(spec) { host.notifications.push(['send', spec]); },
             withdrawNotification(id) { host.notifications.push(['withdraw', id]); },
@@ -443,6 +448,21 @@ describe('launcher/window-controller', () => {
             desktop.change({ dark: true });
         }).not.toThrow();
         expect(page.events()).toEqual([]);
+    });
+
+    // ---- dialogs --------------------------------------------------------------
+
+    it('dialogs.alert shows the alert, and gives the response', async () => {
+        const { controller, host } = setup();
+        const answer = await controller.call('dialogs.alert', { heading: 'Done', responses: [{ id: 'ok', label: '_OK' }] });
+        expect(answer).toBe('ok');
+        expect(host.alerts.map(({ heading, closeResponse }) => [heading, closeResponse])).toEqual([['Done', 'ok']]);
+    });
+
+    it('dialogs.alert refuses an alert with no heading', () => {
+        const { controller, host } = setup();
+        expect(() => controller.call('dialogs.alert', {})).toThrowError(/heading/);
+        expect(host.alerts).toEqual([]);
     });
 
     // ---- notifications --------------------------------------------------------

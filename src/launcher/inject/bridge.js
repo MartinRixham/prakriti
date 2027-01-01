@@ -126,6 +126,15 @@
                 return call('notifications.withdraw', { id });
             },
         },
+        dialogs: {
+            // Shows an alert over the window, and gives the id of the response
+            // chosen. `responses` are [{ id, label, appearance }], where
+            // `appearance` is 'default', 'suggested' or 'destructive'. Enter
+            // chooses `defaultResponse`, if any, and dismissing the alert
+            // `closeResponse`, which is the first unless given.
+            alert: ({ heading, body, responses, defaultResponse, closeResponse } = {}) =>
+                call('dialogs.alert', { heading, body, responses, defaultResponse, closeResponse }),
+        },
         files: {
             // Has `callback` open the files the app is given, as an array of
             // { uri, path, name }: dropped on the window, on the command line,

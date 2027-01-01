@@ -102,7 +102,7 @@ unit_tests = [
   'launcher/colour', 'launcher/desktop', 'launcher/window-controller', 'launcher/popup-session',
   'launcher/popups', 'launcher/bridge', 'launcher/messaging', 'launcher/webview',
   'launcher/icons', 'launcher/strings', 'launcher/metainfo', 'launcher/window-state',
-  'launcher/help', 'launcher/notifications',
+  'launcher/help', 'launcher/notifications', 'launcher/dialogs',
 ]
 if minijasmine.found()
   foreach name : unit_tests

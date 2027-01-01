@@ -247,6 +247,28 @@ app.win.confirmClose(null);           // closes unasked again
 Set it only while there is something to lose, so that a page that has hung does not
 otherwise keep its window open. It is not asked again while it has yet to answer.
 
+## Alert dialogs
+
+`app.dialogs.alert()` asks the user something in libadwaita's AdwAlertDialog, over
+the window, and gives the `id` of the response they choose:
+
+```js
+const answer = await app.dialogs.alert({
+    heading: _('Save Changes?'),                // required
+    body: _('Changes that are not saved will be lost.'),
+    responses: [                                // at least one
+        { id: 'cancel', label: _('_Cancel') },
+        { id: 'discard', label: _('_Discard'), appearance: 'destructive' },
+        { id: 'save', label: _('_Save'), appearance: 'suggested' },
+    ],
+    defaultResponse: 'save',                    // what Enter chooses
+    closeResponse: 'cancel',                    // what Escape does: the first, unless given
+});
+```
+
+An underscore in a label comes before its mnemonic. The promise rejects for an
+alert with no `heading` or `responses`, or a bad field.
+
 ## About dialog
 
 `app.about` shows libadwaita's about dialog over the window. The page shows
