@@ -120,6 +120,12 @@ show, which waits to come back. `onDismissed` runs however the toast goes.
 The overlay is a live region, so screen readers read each toast out. The
 demo's Destructive and Send buttons show toasts.
 
+### Scrolling
+
+Anything on the page that scrolls glows at its edge when a wheel or touchpad
+takes it past its end, as a GtkScrolledWindow does. `Application` sees to it, so
+there is nothing to add. `overscroll-behavior: none` leaves an element without it.
+
 ## Desktop style
 
 The page follows the desktop's style as libadwaita apps do: light or dark,

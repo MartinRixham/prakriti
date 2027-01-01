@@ -96,6 +96,34 @@ body {
     border-width: 3px;
 }
 
+/* The glow where something is scrolled past its end (overshoot.js), which has
+ * the size and place of GTK's overshoot nodes, and libadwaita's look. */
+.overshoot {
+    position: fixed;
+    pointer-events: none;
+    background-repeat: no-repeat;
+    --glow-edge: color-mix(in srgb, currentColor 12%, transparent) 85%, rgb(from currentColor r g b / 0);
+    --glow: color-mix(in srgb, currentColor 5%, transparent), rgb(from currentColor r g b / 0);
+}
+.overshoot:is(.top, .bottom) { background-size: 100% 3%, 100% 50%; }
+.overshoot:is(.left, .right) { background-size: 3% 100%, 50% 100%; }
+.overshoot.top {
+    background-image: radial-gradient(farthest-side at top, var(--glow-edge)), radial-gradient(farthest-side at top, var(--glow));
+    background-position: top;
+}
+.overshoot.bottom {
+    background-image: radial-gradient(farthest-side at bottom, var(--glow-edge)), radial-gradient(farthest-side at bottom, var(--glow));
+    background-position: bottom;
+}
+.overshoot.left {
+    background-image: radial-gradient(farthest-side at left, var(--glow-edge)), radial-gradient(farthest-side at left, var(--glow));
+    background-position: left;
+}
+.overshoot.right {
+    background-image: radial-gradient(farthest-side at right, var(--glow-edge)), radial-gradient(farthest-side at right, var(--glow));
+    background-position: right;
+}
+
 .headerbar {
     flex: none;
     position: relative;

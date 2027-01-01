@@ -221,6 +221,92 @@ describe('integration/widgets', () => {
         }
     });
 
+    // ---- scrolling -------------------------------------------------------------
+
+    // Puts a textarea with 100 lines on the page, at its end, and a listener for
+    // scrolling; `js` has both the element and wheel(deltaY) to scroll it with.
+    async function scrolled(view, js) {
+        await settle(view, `import('./lib/overshoot.js').then(({ watchOvershoot }) => {
+            if (!window.__watching) watchOvershoot();
+            window.__watching = true;
+            document.querySelector('#scrolled')?.remove();
+            const element = document.createElement('textarea');
+            element.id = 'scrolled';
+            element.style.cssText = 'position: fixed; inset: 50px auto auto 20px; width: 300px; height: 200px;'
+                + 'box-sizing: border-box; border: 2px solid; overflow: auto';
+            element.value = 'line\\n'.repeat(100);
+            document.body.append(element);
+            element.scrollTop = element.scrollHeight;
+            const wheel = (deltaY) => element.dispatchEvent(
+                new WheelEvent('wheel', { deltaY, bubbles: true, cancelable: true }));
+            ${js}
+        })`);
+    }
+
+    const glow = (view) => evaluate(view, `(() => {
+        const element = document.querySelector('.overshoot');
+        if (!element?.className) return null;
+        const { left, top, right, bottom } = element.getBoundingClientRect();
+        const style = getComputedStyle(element);
+        // WebKit lays out in 64ths of a pixel.
+        return {
+            edge: element.classList[1],
+            left: Math.round(left), top: Math.round(top), right: Math.round(right), bottom: Math.round(bottom),
+            drawn: style.backgroundImage.split('radial-gradient').length - 1,
+            events: style.pointerEvents,
+        };
+    })()`);
+
+    it('glows at the end of what is scrolled past it, and then stops', async () => {
+        const view = await page();
+        await scrolled(view, 'wheel(60);');
+
+        const shown = await waitFor(() => glow(view), 'the glow');
+        expect(shown.edge).toBe('bottom');
+        expect([shown.left, shown.right, shown.bottom]).toEqual([22, 318, 248]);
+        expect(shown.bottom - shown.top > 0 && shown.bottom - shown.top <= 60).toBe(true);
+        expect(shown.drawn).toBe(2);
+        expect(shown.events).toBe('none');
+
+        await waitFor(() => evaluate(view, `!document.querySelector('.overshoot')`), 'the glow to go');
+    });
+
+    it('glows at the top too, but not where there is more to scroll', async () => {
+        const view = await page();
+        await scrolled(view, 'wheel(-10);');
+        expect(await evaluate(view, `!!document.querySelector('.overshoot')`)).toBe(false);
+
+        await scrolled(view, 'element.scrollTop = 0; wheel(-60);');
+        const shown = await waitFor(() => glow(view), 'the glow');
+        expect([shown.edge, shown.top]).toEqual(['top', 52]);
+        await run(view, `document.querySelector('#scrolled').remove()`);
+        await waitFor(() => evaluate(view, `!document.querySelector('.overshoot')`), 'the glow to go');
+    });
+
+    it('glows when scrolling runs on into the end', async () => {
+        const view = await page();
+        await scrolled(view, `
+            const end = element.scrollTop;
+            const start = () => {
+                element.scrollTop = end - 200;
+                wheel(1);
+                requestAnimationFrame(step);
+            };
+            const step = () => {
+                element.scrollTop += 20;
+                if (element.scrollTop < end) requestAnimationFrame(step);
+                else setTimeout(again, 200);
+            };
+            // A frame held up for long enough looks like the end of the scrolling.
+            const again = () => {
+                if (element.isConnected && !document.querySelector('.overshoot')) start();
+            };
+            start();`);
+
+        expect((await waitFor(() => glow(view), 'the glow')).edge).toBe('bottom');
+        await run(view, `document.querySelector('#scrolled').remove()`);
+    });
+
     // ---- toasts ----------------------------------------------------------------
 
     // Adds a toast from the page's script, and waits for it to render.

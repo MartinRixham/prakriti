@@ -1,6 +1,7 @@
 import { Binding } from './datum/Datum.js';
 import { loadTemplate } from './files.js';
 import { applyFontProperties, fontProperties } from './fonts.js';
+import { watchOvershoot } from './overshoot.js';
 
 export class Application {
 
@@ -48,6 +49,7 @@ export class Application {
         app.theme.on((dark) => this.window.setTheme(dark));
 
         this.#watchDesktopStyle();
+        watchOvershoot();
 
         app.win.onState((state) => {
 
