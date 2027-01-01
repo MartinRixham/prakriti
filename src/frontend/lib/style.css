@@ -51,6 +51,15 @@ body {
     font-style: var(--font-style, normal);
     color: var(--window-fg);
     -webkit-font-smoothing: antialiased;
+    /* Text is not for selecting, as in GTK, but in entries and selectable labels */
+    user-select: none;
+    -webkit-user-select: none;
+    cursor: default;
+}
+:is(input:not([type="checkbox"], [type="radio"], [type="range"]), textarea, [contenteditable]:not([contenteditable="false"])) {
+    user-select: text;
+    -webkit-user-select: text;
+    cursor: text;
 }
 
 .window {

@@ -85,6 +85,36 @@ describe('integration/widgets', () => {
         await run(view, `__w.switch.setActive(false)`);
     });
 
+    it('only text in entries and selectable labels can be selected', async () => {
+        const view = await page();
+        const styles = await evaluate(view, `(() => {
+            const selectable = document.createElement('span');
+            selectable.className = 'label selectable';
+            const plain = document.createElement('h1');
+            document.body.append(selectable, plain);
+            const styleOf = (element) => {
+                const style = getComputedStyle(element);
+                return [style.webkitUserSelect, style.cursor];
+            };
+            const styles = {
+                plain: styleOf(plain),
+                label: styleOf(document.querySelector('.label.title-2')),
+                selectable: styleOf(selectable),
+                entry: styleOf(document.querySelector('input.entry')),
+            };
+            selectable.remove();
+            plain.remove();
+            return styles;
+        })()`);
+
+        expect(styles).toEqual({
+            plain: ['none', 'default'],
+            label: ['none', 'default'],
+            selectable: ['text', 'text'],
+            entry: ['text', 'text'],
+        });
+    });
+
     it('a progress bar fills to its fraction', async () => {
         const view = await page();
         const width = () => evaluate(view, `(() => {
