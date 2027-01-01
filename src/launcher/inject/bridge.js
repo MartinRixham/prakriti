@@ -1,7 +1,8 @@
 (() => {
     const handler = window.webkit.messageHandlers.app;
 
-    const call = (method, args = null) => handler.postMessage({ method, args });
+    // The answer is a string of JSON, see onCall.
+    const call = async (method, args = null) => JSON.parse(await handler.postMessage({ method, args }));
 
     const listeners = new Map();
 

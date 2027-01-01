@@ -26,7 +26,7 @@ describe('launcher/messaging', () => {
             call(name, source) {
                 return new Promise((resolve) => {
                     const reply = {
-                        return_value: (value) => resolve({ value: JSON.parse(value.to_json(0)) }),
+                        return_value: (value) => resolve(value.is_string() ? { value: JSON.parse(value.to_string()) } : { error: 'Not a string' }),
                         return_error_message: (message) => resolve({ error: message }),
                     };
                     const handler = contentManager.handlers[`script-message-with-reply-received::${name}`];

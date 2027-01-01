@@ -18,7 +18,8 @@ describe('launcher/bridge', () => {
                     app: {
                         postMessage(msg) {
                             __posted.push(JSON.parse(JSON.stringify(msg)));
-                            return __reply(msg);
+                            // As onCall answers.
+                            return __reply(msg).then((result) => JSON.stringify(result ?? null));
                         },
                     },
                 },

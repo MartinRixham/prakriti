@@ -26,6 +26,9 @@ export function onMessage(contentManager, name, fn) {
     contentManager.register_script_message_handler(name, null);
 }
 
+// The page gets the answer as a string of JSON. WebKit would lose what is in an
+// object if the call was answered late: the context it was made in may no longer be
+// the one that WebKit reads the answer in, and [{ a: 1 }] would arrive as [{}].
 export function onCall(contentManager, name, fn) {
     contentManager.connect(`script-message-with-reply-received::${name}`, (_contentManager, value, reply) => {
         const context = value.get_context();
@@ -39,7 +42,7 @@ export function onCall(contentManager, name, fn) {
         }
         answerCall(fn, msg).then((answer) => {
             if (answer.error !== undefined) reply.return_error_message(answer.error);
-            else reply.return_value(JavaScriptCore.Value.new_from_json(context, answer.json));
+            else reply.return_value(JavaScriptCore.Value.new_string(context, answer.json));
         });
         return true;
     });
