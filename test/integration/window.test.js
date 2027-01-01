@@ -143,6 +143,27 @@ describe('integration/window', () => {
         expect(left(RELOAD, null, GO_BACK)).toBe('no menu');
     });
 
+    it('stays on its page, which it can reload', async () => {
+        const { view } = await openWindow();
+        const uri = view.get_uri();
+
+        for (const other of [fixture('popup.html'), 'about:blank']) {
+            await evaluate(view, `void (window.__stayed = true, location.href = ${JSON.stringify(other)})`);
+            // Long enough for it to have gone there.
+            await new Promise((resolve) => setTimeout(resolve, 300));
+            expect(view.get_uri()).toBe(uri);
+            expect(await evaluate(view, 'window.__stayed')).toBe(true);
+        }
+
+        await evaluate(view, `void (location.hash = 'part')`);
+        expect(await evaluate(view, 'location.hash')).toBe('#part');
+
+        const reloaded = loaded(view);
+        view.reload();
+        await reloaded;
+        expect(await evaluate(view, 'window.__stayed')).toBeUndefined();
+    });
+
     it('win.getState gives the window\'s state', async () => {
         const { view } = await openWindow();
         const state = await settle(view, 'app.win.getState()');

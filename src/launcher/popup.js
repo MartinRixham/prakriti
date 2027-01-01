@@ -5,7 +5,9 @@ import WebKit from 'gi://WebKit?version=6.0';
 
 import { Popups } from './popups.js';
 import { onMessage } from './messaging.js';
-import { fireEvent, limitContextMenu, makeContentManager, makeSettings, makeTransparent } from './webview.js';
+import {
+    fireEvent, limitContextMenu, limitNavigation, makeContentManager, makeSettings, makeTransparent,
+} from './webview.js';
 
 const POPOVER_STYLE = 'popover.web-popup > contents { padding: 0; }';
 
@@ -32,6 +34,7 @@ function createPopover(opener, id, uri, anchor, data, arrow, session) {
     });
     makeTransparent(view);
     limitContextMenu(view);
+    limitNavigation(view, uri);
     // Zoomed out as its opener is, for Large Text.
     view.zoom_level = opener.zoom_level;
 

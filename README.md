@@ -74,6 +74,12 @@ symbolic theme, such as `actions/list-add-symbolic.svg`. A ListBox's `rows`
 are an array bound to the page: `push`, `splice` and the rest add and remove
 rows.
 
+### Navigation
+
+The window stays on the app's page: a link, a file dropped on it or a new
+`location` does not open in its place, as it would in a browser. Nor does a
+page in an `<iframe>` load. Reloading and links within the page still work.
+
 ### Menus
 
 A `Menu` takes its sections, each an array of `{ label, action }`, and a

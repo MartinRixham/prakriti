@@ -1,5 +1,6 @@
 import GLib from 'gi://GLib';
 import Gdk from 'gi://Gdk?version=4.0';
+import Gio from 'gi://Gio';
 import WebKit from 'gi://WebKit?version=6.0';
 
 export const DEBUG = !!GLib.getenv('APP_DEBUG');
@@ -57,6 +58,24 @@ export function limitContextMenu(view) {
         if (!hit.context_is_editable() && !hit.context_is_selection()) return true;
         keepTextActions(menu);
         return menu.get_n_items() === 0;
+    });
+}
+
+// Whether both are the same page, whatever part of it. GFile sees past
+// differences in how they are escaped, as GLib and WebKit do it differently.
+export function isSamePage(uri, other) {
+    const [file, otherFile] = [uri, other].map((u) => Gio.File.new_for_uri(u.replace(/[?#].*$/s, '')));
+    return file.equal(otherFile);
+}
+
+// Keeps the view on the page at `uri`, which it can still reload. WebKit would
+// open a file dropped on the page, or a link, in its place, as a browser does.
+export function limitNavigation(view, uri) {
+    view.connect('decide-policy', (_view, decision, type) => {
+        if (type === WebKit.PolicyDecisionType.RESPONSE) return false;
+        if (isSamePage(decision.get_navigation_action().get_request().get_uri(), uri)) return false;
+        decision.ignore();
+        return true;
     });
 }
 
